@@ -1,0 +1,179 @@
+<section class="container section-pad pt-4">
+  <div class="mb-4 pb-3 border-bottom">
+    <div class="eyebrow mb-2">Verified Checkout</div>
+    <h1 class="display-section mb-0">Delivery &amp; Order Confirmation</h1>
+  </div>
+
+  <app-empty-state
+    *ngIf="items.length === 0"
+    title="Nothing to check out"
+    description="Your shopping bag is currently empty. Add studio editions before proceeding to checkout."
+    ctaLabel="Browse Editions"
+    ctaRoute="/shop"
+  ></app-empty-state>
+
+  <div *ngIf="items.length > 0" class="row g-4">
+    <div class="col-12 col-lg-7">
+      <!-- Stock Issue Alert -->
+      <div *ngIf="stockIssues.length > 0" class="alert alert-danger rounded-3 mb-4">
+        <div class="fw-bold mb-1">Inventory Check Alert</div>
+        <ul class="mb-0 small">
+          <li *ngFor="let issue of stockIssues">{{ issue }}</li>
+        </ul>
+      </div>
+
+      <!-- Saved Addresses Quick Select -->
+      <div *ngIf="savedAddresses.length > 0" class="surface-panel mb-4">
+        <div class="font-mono-tech text-muted mb-2">Saved Delivery Addresses</div>
+        <div class="d-flex flex-wrap gap-2">
+          <button
+            *ngFor="let addr of savedAddresses"
+            type="button"
+            class="btn btn-outline-dark btn-sm rounded-pill"
+            (click)="applyAddress(addr)"
+          >
+            {{ addr.label }} — {{ addr.city }}, {{ addr.postal_code }}
+          </button>
+        </div>
+      </div>
+
+      <form [formGroup]="checkoutForm" (ngSubmit)="submitOrder()" class="surface-panel" novalidate>
+        <h2 class="h4 font-display fw-bold mb-3">1. Contact &amp; Shipping Address</h2>
+
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold">Full Name *</label>
+            <input type="text" formControlName="customer_name" class="form-control" placeholder="Aarav Mehta" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold">Email *</label>
+            <input type="email" formControlName="customer_email" class="form-control" placeholder="you@domain.com" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold">Phone Number *</label>
+            <input type="tel" formControlName="customer_phone" class="form-control" placeholder="+91 98765 43210" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold">Postal Code *</label>
+            <input type="text" formControlName="shipping_postal_code" class="form-control" placeholder="400001" />
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Delivery Address *</label>
+            <input type="text" formControlName="shipping_address_line1" class="form-control" placeholder="Street, apartment, or studio suite" />
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Landmark / Address Line 2</label>
+            <input type="text" formControlName="shipping_address_line2" class="form-control" placeholder="Optional floor or landmark" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold">City *</label>
+            <input type="text" formControlName="shipping_city" class="form-control" placeholder="Mumbai" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold">State *</label>
+            <input
+              type="text"
+              formControlName="shipping_state"
+              class="form-control"
+              placeholder="Maharashtra"
+              (blur)="recalculateShipping()"
+            />
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Delivery Notes (optional)</label>
+            <textarea formControlName="customer_notes" rows="2" class="form-control" placeholder="Special handling instructions..."></textarea>
+          </div>
+          <div class="col-12">
+            <div class="form-check">
+              <input id="saveAddressChk" type="checkbox" formControlName="save_address" class="form-check-input" />
+              <label for="saveAddressChk" class="form-check-label small">
+                Save this address to my account for future orders
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-4" />
+
+        <h2 class="h4 font-display fw-bold mb-3">2. Payment Confirmation Method</h2>
+
+        <div *ngIf="noPaymentMethodEnabled" class="alert alert-warning small">
+          No checkout payment methods are currently enabled by the store administrator. Please contact the studio.
+        </div>
+
+        <div class="d-flex flex-column gap-3 mb-4" *ngIf="!noPaymentMethodEnabled">
+          <label *ngIf="storeSettings.cod_enabled" class="p-3 rounded-3 border bg-light d-flex align-items-start gap-3 cursor-pointer">
+            <input type="radio" formControlName="payment_method" value="cod" class="form-check-input mt-1" />
+            <div>
+              <div class="fw-bold">Cash on Delivery (COD)</div>
+              <div class="small text-secondary">Pay in cash or UPI upon delivery. Payment status remains Unpaid until collected.</div>
+            </div>
+          </label>
+
+          <label *ngIf="storeSettings.manual_payment_enabled" class="p-3 rounded-3 border bg-light d-flex align-items-start gap-3 cursor-pointer">
+            <input type="radio" formControlName="payment_method" value="manual_confirmation" class="form-check-input mt-1" />
+            <div>
+              <div class="fw-bold">Manual Payment / Studio Confirmation</div>
+              <div class="small text-secondary">{{ storeSettings.manual_payment_instructions }}</div>
+            </div>
+          </label>
+        </div>
+
+        <button
+          type="submit"
+          class="btn-atelier w-100"
+          [disabled]="submitting || noPaymentMethodEnabled || stockIssues.length > 0"
+        >
+          <span *ngIf="submitting" class="spinner-border spinner-border-sm"></span>
+          <span>Place Verified Order · {{ totalPaise | inrCurrency }}</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="col-12 col-lg-5">
+      <div class="surface-panel sticky-top" style="top: 6rem">
+        <h2 class="h4 font-display fw-bold mb-3">Order Summary</h2>
+
+        <div class="d-flex flex-column gap-3 mb-3 pb-3 border-bottom">
+          <div *ngFor="let item of items" class="d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <img [src]="item.imageUrl" [alt]="item.name" class="rounded object-fit-cover bg-dark" style="width: 48px; height: 58px" />
+              <div class="min-w-0">
+                <div class="small fw-semibold text-truncate">{{ item.name }}</div>
+                <div class="font-mono-tech text-muted">Qty: {{ item.quantity }}</div>
+              </div>
+            </div>
+            <span class="price-tabular small fw-semibold">
+              {{ (item.unitPricePaise * item.quantity) | inrCurrency }}
+            </span>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between mb-2 small">
+          <span class="text-secondary">Subtotal</span>
+          <span class="price-tabular fw-semibold">{{ subtotalPaise | inrCurrency }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-3 pb-3 border-bottom small">
+          <span class="text-secondary">Shipping Charges (Backend Calculated)</span>
+          <span class="price-tabular fw-semibold">
+            <span *ngIf="calculatingShipping" class="spinner-border spinner-border-sm"></span>
+            <span *ngIf="!calculatingShipping">
+              {{ shippingChargePaise === 0 ? 'Free' : (shippingChargePaise | inrCurrency) }}
+            </span>
+          </span>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+          <span class="fw-bold fs-5">Final Payable Amount</span>
+          <span class="price-tabular fw-bold fs-4">{{ totalPaise | inrCurrency }}</span>
+        </div>
+
+        <div class="p-3 rounded-3 bg-light border small text-secondary">
+          <i class="bi bi-clock-history me-1"></i>
+          {{ estimatedDeliveryMessage }}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

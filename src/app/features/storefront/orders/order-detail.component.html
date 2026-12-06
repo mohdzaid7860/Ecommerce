@@ -1,0 +1,140 @@
+<section class="container section-pad pt-4">
+  <div class="mb-4">
+    <a routerLink="/account" class="small text-secondary text-decoration-none">
+      <i class="bi bi-arrow-left me-1"></i> Back to My Orders
+    </a>
+  </div>
+
+  <div *ngIf="loading" class="skeleton-box" style="height: 260px"></div>
+
+  <app-empty-state
+    *ngIf="!loading && !order"
+    title="Order not found"
+    description="You may only view orders belonging to your account."
+    ctaLabel="Back to Account"
+    ctaRoute="/account"
+  ></app-empty-state>
+
+  <ng-container *ngIf="!loading && order">
+    <div class="surface-panel mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 pb-3 border-bottom">
+        <div>
+          <div class="font-mono-tech text-muted">Placed {{ order.created_at | date: 'medium' }}</div>
+          <h1 class="h2 font-display fw-bold mb-1">Order {{ order.order_number }}</h1>
+          <div class="small text-secondary">
+            Payment Method:
+            <strong>{{ order.payment_method === 'cod' ? 'Cash on Delivery' : 'Manual Studio Confirmation' }}</strong>
+            · Payment Status: <strong>{{ order.payment_status }}</strong>
+          </div>
+        </div>
+        <div class="text-md-end">
+          <div class="font-mono-tech text-muted">Order Total</div>
+          <div class="price-tabular display-6 fw-bold">{{ order.total_paise | inrCurrency }}</div>
+        </div>
+      </div>
+
+      <app-order-timeline
+        [currentStatus]="order.order_status"
+        [trackingNumber]="order.tracking_number"
+        [courierName]="order.courier_name"
+        [cancelledReason]="order.cancelled_reason"
+      ></app-order-timeline>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12 col-lg-8">
+        <div class="surface-panel">
+          <h2 class="h5 font-display fw-bold mb-3">Ordered Editions</h2>
+          <div class="d-flex flex-column gap-3">
+            <div *ngFor="let item of order.items" class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 border-bottom">
+              <div class="d-flex align-items-center gap-3">
+                <img
+                  [src]="item.product_image_url || 'assets/demo/prod-01.svg'"
+                  [alt]="item.product_name"
+                  class="rounded object-fit-cover bg-dark"
+                  style="width: 64px; height: 78px"
+                />
+                <div>
+                  <div class="fw-bold">{{ item.product_name }}</div>
+                  <div class="font-mono-tech text-muted">{{ item.product_sku }} · Qty {{ item.quantity }}</div>
+                  <div class="price-tabular small text-secondary">{{ item.unit_price_paise | inrCurrency }} each</div>
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-3">
+                <span class="price-tabular fw-bold">{{ item.line_total_paise | inrCurrency }}</span>
+                <button
+                  *ngIf="item.product_id && order.order_status !== 'Cancelled'"
+                  type="button"
+                  class="btn btn-sm btn-outline-dark rounded-pill"
+                  (click)="openReviewModal(item)"
+                >
+                  Write Review
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inline Verified Review Composer -->
+          <div *ngIf="reviewTargetItem" class="mt-4 p-4 rounded-3 bg-light border">
+            <h3 class="h6 font-display fw-bold mb-2">Review: {{ reviewTargetItem.product_name }}</h3>
+            <form [formGroup]="reviewForm" (ngSubmit)="submitReview()">
+              <div class="row g-3">
+                <div class="col-12 col-md-4">
+                  <label class="form-label small fw-semibold">Rating</label>
+                  <select formControlName="rating" class="form-select">
+                    <option [ngValue]="5">5 Stars</option>
+                    <option [ngValue]="4">4 Stars</option>
+                    <option [ngValue]="3">3 Stars</option>
+                    <option [ngValue]="2">2 Stars</option>
+                    <option [ngValue]="1">1 Star</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-8">
+                  <label class="form-label small fw-semibold">Headline</label>
+                  <input type="text" formControlName="title" class="form-control" placeholder="Summary of your impression" />
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-semibold">Review</label>
+                  <textarea formControlName="comment" rows="3" class="form-control" placeholder="Share details on print quality, packaging, or finish..."></textarea>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                  <button type="submit" class="btn-atelier btn-atelier--sm" [disabled]="submittingReview">Submit Review</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" (click)="reviewTargetItem = null">Cancel</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="surface-panel mb-3">
+          <h2 class="h6 font-mono-tech text-muted mb-2">Delivery Address</h2>
+          <div class="fw-bold">{{ order.customer_name }}</div>
+          <div class="small text-secondary">{{ order.shipping_address_line1 }}</div>
+          <div class="small text-secondary" *ngIf="order.shipping_address_line2">{{ order.shipping_address_line2 }}</div>
+          <div class="small text-secondary">
+            {{ order.shipping_city }}, {{ order.shipping_state }} — {{ order.shipping_postal_code }}
+          </div>
+          <div class="small text-secondary mt-1">{{ order.customer_phone }}</div>
+        </div>
+
+        <div class="surface-panel">
+          <h2 class="h6 font-mono-tech text-muted mb-3">Breakdown</h2>
+          <div class="d-flex justify-content-between small mb-2">
+            <span>Subtotal</span>
+            <span class="price-tabular">{{ order.subtotal_paise | inrCurrency }}</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-2 pb-2 border-bottom">
+            <span>Shipping</span>
+            <span class="price-tabular">{{ order.shipping_charge_paise | inrCurrency }}</span>
+          </div>
+          <div class="d-flex justify-content-between fw-bold">
+            <span>Total Payable</span>
+            <span class="price-tabular">{{ order.total_paise | inrCurrency }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</section>

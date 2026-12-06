@@ -1,0 +1,65 @@
+<article class="editorial-card product-card h-100 d-flex flex-column">
+  <a [routerLink]="['/shop', product.slug]" class="product-card__media position-relative d-block overflow-hidden">
+    <img
+      [src]="primaryImage"
+      [alt]="product.name"
+      loading="lazy"
+      class="w-100 h-100 object-fit-cover hover-zoom-img product-card__img-primary"
+    />
+    <img
+      *ngIf="secondaryImage"
+      [src]="secondaryImage"
+      [alt]="product.name + ' alternate view'"
+      loading="lazy"
+      class="w-100 h-100 object-fit-cover product-card__img-secondary"
+    />
+
+    <div class="product-card__badges d-flex flex-wrap gap-2">
+      <span *ngIf="indexLabel" class="badge-atelier badge-atelier--dark">{{ indexLabel }}</span>
+      <span *ngIf="hasDiscount" class="badge-atelier badge-atelier--accent">−{{ discountPercent }}%</span>
+      <span *ngIf="product.is_new_arrival && !hasDiscount" class="badge-atelier">New</span>
+      <span *ngIf="product.stock_quantity === 0" class="badge-atelier badge-atelier--danger">Sold Out</span>
+      <span *ngIf="product.stock_quantity > 0 && product.stock_quantity <= 5" class="badge-atelier badge-atelier--warning">
+        {{ product.stock_quantity }} Left
+      </span>
+    </div>
+
+    <button
+      type="button"
+      class="btn-atelier btn-atelier--sm product-card__quick-add"
+      [disabled]="product.stock_quantity <= 0"
+      (click)="onAdd($event)"
+      [attr.aria-label]="'Add ' + product.name + ' to cart'"
+    >
+      <i class="bi bi-bag-plus"></i>
+      <span>{{ product.stock_quantity > 0 ? 'Quick Add' : 'Sold Out' }}</span>
+    </button>
+  </a>
+
+  <div class="p-3 p-md-4 d-flex flex-column flex-grow-1 justify-content-between gap-2">
+    <div>
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+        <span class="font-mono-tech text-muted">{{ product.category?.name || 'Edition' }}</span>
+        <span class="font-mono-tech text-muted">{{ product.sku }}</span>
+      </div>
+      <a [routerLink]="['/shop', product.slug]" class="text-decoration-none text-reset">
+        <h3 class="h5 font-display fw-bold mb-1 product-card__title">{{ product.name }}</h3>
+      </a>
+      <p *ngIf="product.short_description" class="small text-secondary mb-0 line-clamp-2">
+        {{ product.short_description }}
+      </p>
+    </div>
+
+    <div class="d-flex align-items-baseline justify-content-between pt-2 border-top">
+      <div class="d-flex align-items-baseline gap-2">
+        <span class="price-tabular fw-bold fs-5">
+          {{ (product.discount_price_paise ?? product.price_paise) | inrCurrency }}
+        </span>
+        <span *ngIf="hasDiscount" class="price-tabular small text-muted text-decoration-line-through">
+          {{ product.price_paise | inrCurrency }}
+        </span>
+      </div>
+      <span class="small text-secondary" *ngIf="product.edition_info">{{ product.edition_info }}</span>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <rect width="800" height="1000" fill="#EAE4DA"/>
+  <rect x="70" y="70" width="660" height="860" fill="#F7F3EC" stroke="#141416" stroke-width="2"/>
+  <g stroke="#141416" stroke-width="2">
+    <circle cx="400" cy="460" r="220"/>
+    <circle cx="400" cy="460" r="170"/>
+    <circle cx="400" cy="460" r="120"/>
+    <circle cx="400" cy="460" r="70" fill="#D4572A" stroke="none"/>
+  </g>
+  <text x="96" y="845" fill="#141416" font-family="monospace" font-size="20" letter-spacing="5">MARGIN DETAIL // COTTON RAG 310GSM</text>
+</svg>

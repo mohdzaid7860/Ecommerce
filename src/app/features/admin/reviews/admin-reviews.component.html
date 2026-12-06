@@ -1,0 +1,55 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <div class="font-mono-tech text-muted">Moderation</div>
+    <h1 class="h2 font-display fw-bold mb-0">Review Management</h1>
+  </div>
+  <div class="btn-group">
+    <button
+      *ngFor="let opt of ['all', 'pending', 'approved', 'rejected']"
+      type="button"
+      class="btn btn-sm"
+      [ngClass]="filter === opt ? 'btn-dark' : 'btn-outline-dark'"
+      (click)="filter = $any(opt); load()"
+    >
+      {{ opt | titlecase }}
+    </button>
+  </div>
+</div>
+
+<div class="surface-panel">
+  <div *ngIf="loading" class="skeleton-box" style="height: 180px"></div>
+  <div *ngIf="!loading && reviews.length === 0" class="text-center py-5 text-secondary">
+    No reviews found for this filter.
+  </div>
+
+  <div *ngIf="!loading && reviews.length > 0" class="d-flex flex-column gap-3">
+    <div *ngFor="let r of reviews" class="p-3 rounded-3 border bg-light">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+        <div>
+          <div class="fw-bold">
+            {{ r.author_name }}
+            <span *ngIf="r.is_verified_purchase" class="badge-atelier badge-atelier--success ms-2">Verified Buyer</span>
+            <span class="badge-atelier ms-1">{{ r.status }}</span>
+          </div>
+          <div class="small text-muted">
+            Product: <strong>{{ r.product?.name || r.product_id }}</strong> · Rating: {{ r.rating }}/5
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button *ngIf="r.status !== 'approved'" type="button" class="btn btn-sm btn-success" (click)="setStatus(r, 'approved')">
+            Approve
+          </button>
+          <button *ngIf="r.status !== 'rejected'" type="button" class="btn btn-sm btn-outline-warning" (click)="setStatus(r, 'rejected')">
+            Reject
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteReview(r)">
+            Delete
+          </button>
+        </div>
+      </div>
+      <div class="fw-semibold small" *ngIf="r.title">{{ r.title }}</div>
+      <p class="small text-secondary mb-0">{{ r.comment }}</p>
+    </div>
+  </div>
+</div>

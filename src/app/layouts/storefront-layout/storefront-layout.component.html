@@ -1,0 +1,194 @@
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<ng-container *ngIf="settingsService.settings$ | async as store">
+  <!-- Configurable Store Announcement -->
+  <div
+    *ngIf="store.announcement_enabled && store.announcement_text"
+    class="announcement-bar text-center py-2 px-3"
+  >
+    <span class="font-mono-tech">{{ store.announcement_text }}</span>
+  </div>
+
+  <!-- Honest Backend Configuration Notice if Supabase keys are not yet supplied -->
+  <div
+    *ngIf="!supabaseService.isConfigured && !setupBannerDismissed"
+    class="alert alert-warning rounded-0 mb-0 py-2 px-3 border-0 border-bottom d-flex align-items-center justify-content-between gap-2 small"
+    role="status"
+  >
+    <div>
+      <strong>Supabase Setup Needed:</strong> Add your Supabase URL and Anon Key in
+      <code>src/environments/environment.ts</code> to connect live products, auth, and orders.
+    </div>
+    <button
+      type="button"
+      class="btn-close btn-sm"
+      aria-label="Dismiss setup banner"
+      (click)="setupBannerDismissed = true"
+    ></button>
+  </div>
+
+  <!-- Primary Editorial Navbar -->
+  <header class="store-header sticky-top">
+    <nav class="container d-flex align-items-center justify-content-between py-3" aria-label="Main navigation">
+      <!-- Mobile Menu Toggle -->
+      <button
+        type="button"
+        class="btn btn-link text-dark p-1 d-lg-none"
+        aria-label="Toggle navigation menu"
+        [attr.aria-expanded]="mobileMenuOpen"
+        (click)="toggleMobileMenu()"
+      >
+        <i class="bi" [ngClass]="mobileMenuOpen ? 'bi-x-lg fs-4' : 'bi-list fs-3'"></i>
+      </button>
+
+      <!-- Brand Mark / Configurable Logo -->
+      <a routerLink="/" class="brand-wordmark d-inline-flex align-items-center gap-2 text-decoration-none text-reset">
+        <img
+          *ngIf="store.logo_url"
+          [src]="store.logo_url"
+          [alt]="store.store_name"
+          class="brand-logo-img"
+        />
+        <span *ngIf="!store.logo_url" class="brand-monogram">A//S</span>
+        <span class="font-display fw-bold fs-5 d-none d-sm-inline">{{ store.store_name }}</span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <ul class="nav d-none d-lg-flex align-items-center gap-4">
+        <li class="nav-item">
+          <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link-editorial">
+            Studio
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/shop" routerLinkActive="is-active" class="nav-link-editorial">
+            Shop Editions
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/about" routerLinkActive="is-active" class="nav-link-editorial">
+            About
+          </a>
+        </li>
+        <li class="nav-item">
+          <a routerLink="/contact" routerLinkActive="is-active" class="nav-link-editorial">
+            Contact
+          </a>
+        </li>
+      </ul>
+
+      <!-- Utility Actions -->
+      <div class="d-flex align-items-center gap-2 gap-sm-3">
+        <a
+          [routerLink]="(authService.isAuthenticated$ | async) ? '/account' : '/auth/login'"
+          class="icon-pill"
+          aria-label="Customer Account"
+          title="Account"
+        >
+          <i class="bi bi-person fs-5"></i>
+          <span class="d-none d-md-inline small fw-semibold">
+            {{ (authService.isAuthenticated$ | async) ? 'Account' : 'Sign In' }}
+          </span>
+        </a>
+
+        <a routerLink="/cart" class="icon-pill icon-pill--dark position-relative" aria-label="Shopping Bag">
+          <i class="bi bi-bag fs-5"></i>
+          <span class="d-none d-sm-inline small fw-semibold">Bag</span>
+          <span
+            *ngIf="(cartService.itemCount$ | async) as count"
+            class="cart-count-badge"
+            [class.d-none]="count === 0"
+          >
+            {{ count }}
+          </span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Mobile Drawer Menu -->
+    <div *ngIf="mobileMenuOpen" class="mobile-nav-drawer d-lg-none border-top">
+      <div class="container py-4 d-flex flex-column gap-3">
+        <a routerLink="/" (click)="closeMobileMenu()" class="mobile-nav-link">Studio Home</a>
+        <a routerLink="/shop" (click)="closeMobileMenu()" class="mobile-nav-link">Shop Editions</a>
+        <a routerLink="/about" (click)="closeMobileMenu()" class="mobile-nav-link">About Studio</a>
+        <a routerLink="/contact" (click)="closeMobileMenu()" class="mobile-nav-link">Contact</a>
+        <a routerLink="/faq" (click)="closeMobileMenu()" class="mobile-nav-link">FAQ</a>
+        <hr class="my-1" />
+        <a
+          [routerLink]="(authService.isAuthenticated$ | async) ? '/account' : '/auth/login'"
+          (click)="closeMobileMenu()"
+          class="btn-atelier w-100"
+        >
+          {{ (authService.isAuthenticated$ | async) ? 'My Account & Orders' : 'Customer Sign In' }}
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="min-vh-75">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Editorial Dark Footer -->
+  <footer class="surface-dark-section pt-5 pb-4 mt-5">
+    <div class="container pt-3">
+      <div class="row g-4 pb-5 border-bottom border-secondary border-opacity-25">
+        <div class="col-12 col-lg-5">
+          <div class="font-display fw-bold fs-3 mb-2">{{ store.store_name }}</div>
+          <p class="text-white-50 mb-3" style="max-width: 400px">{{ store.footer_content }}</p>
+          <div class="small text-white-50">
+            <div><i class="bi bi-envelope me-2"></i>{{ store.contact_email }}</div>
+            <div><i class="bi bi-telephone me-2"></i>{{ store.contact_phone }}</div>
+            <div><i class="bi bi-geo-alt me-2"></i>{{ store.store_address }}</div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="font-mono-tech text-white-50 mb-3">Catalog</div>
+          <ul class="list-unstyled d-flex flex-column gap-2 small">
+            <li><a routerLink="/shop" class="footer-link">All Editions</a></li>
+            <li><a routerLink="/about" class="footer-link">Studio Practice</a></li>
+            <li><a routerLink="/contact" class="footer-link">Commissions &amp; Contact</a></li>
+            <li><a routerLink="/faq" class="footer-link">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="font-mono-tech text-white-50 mb-3">Policies</div>
+          <ul class="list-unstyled d-flex flex-column gap-2 small">
+            <li><a routerLink="/policies/shipping" class="footer-link">Shipping Policy</a></li>
+            <li><a routerLink="/policies/returns" class="footer-link">Return &amp; Refund Policy</a></li>
+            <li><a routerLink="/policies/privacy" class="footer-link">Privacy Policy</a></li>
+            <li><a routerLink="/policies/terms" class="footer-link">Terms &amp; Conditions</a></li>
+          </ul>
+        </div>
+
+        <div class="col-12 col-md-4 col-lg-2">
+          <div class="font-mono-tech text-white-50 mb-3">Connect</div>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <a *ngIf="store.social_links.instagram" [href]="store.social_links.instagram" target="_blank" rel="noopener" class="social-pill" aria-label="Instagram">
+              <i class="bi bi-instagram"></i>
+            </a>
+            <a *ngIf="store.social_links.behance" [href]="store.social_links.behance" target="_blank" rel="noopener" class="social-pill" aria-label="Behance">
+              <i class="bi bi-behance"></i>
+            </a>
+            <a *ngIf="store.social_links.dribbble" [href]="store.social_links.dribbble" target="_blank" rel="noopener" class="social-pill" aria-label="Dribbble">
+              <i class="bi bi-dribbble"></i>
+            </a>
+            <a *ngIf="store.social_links.youtube" [href]="store.social_links.youtube" target="_blank" rel="noopener" class="social-pill" aria-label="YouTube">
+              <i class="bi bi-youtube"></i>
+            </a>
+          </div>
+          <a routerLink="/admin/login" class="footer-link small">
+            <i class="bi bi-shield-lock me-1"></i>Studio Admin
+          </a>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center pt-4 gap-2 small text-white-50">
+        <span>© {{ currentYear }} {{ store.store_name }}. All rights reserved.</span>
+        <span class="font-mono-tech">INR ({{ store.currency }}) · Crafted Editions</span>
+      </div>
+    </div>
+  </footer>
+</ng-container>

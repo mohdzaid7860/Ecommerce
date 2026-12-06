@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#1C1C21"/>
+  <circle cx="320" cy="300" r="110" stroke="#F4EFE6" stroke-width="4" stroke-dasharray="10 10"/>
+  <circle cx="480" cy="300" r="110" stroke="#D4572A" stroke-width="4"/>
+  <text x="100" y="565" fill="#F4EFE6" font-family="monospace" font-size="18" letter-spacing="4">MOTION OBJECTS</text>
+</svg>

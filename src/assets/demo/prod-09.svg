@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <rect width="800" height="1000" fill="#0B0B0D"/>
+  <rect x="90" y="160" width="280" height="580" fill="#18181D" stroke="#A1A1AA" stroke-width="2"/>
+  <rect x="430" y="160" width="280" height="580" fill="#18181D" stroke="#A1A1AA" stroke-width="2"/>
+  <path d="M90 450 Q 230 220 370 450 T 710 450" stroke="#E4E4E7" stroke-width="5" fill="none"/>
+  <circle cx="230" cy="390" r="46" fill="#D4572A"/>
+  <circle cx="570" cy="510" r="46" stroke="#E4E4E7" stroke-width="4"/>
+  <text x="90" y="880" fill="#E4E4E7" font-family="monospace" font-size="20" letter-spacing="5">NOCTURNE DIPTYCH // SILVER INK</text>
+</svg>

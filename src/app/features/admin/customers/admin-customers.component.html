@@ -1,0 +1,88 @@
+<div class="mb-4">
+  <div class="font-mono-tech text-muted">Directory</div>
+  <h1 class="h2 font-display fw-bold mb-0">Customer Management</h1>
+</div>
+
+<div class="surface-panel mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-12 col-md-6">
+      <input
+        type="search"
+        class="form-control"
+        placeholder="Search by customer name or email..."
+        [value]="searchQuery"
+        (input)="searchQuery = $any($event.target).value"
+        (keyup.enter)="loadCustomers()"
+      />
+    </div>
+    <div class="col-auto">
+      <button type="button" class="btn btn-dark" (click)="loadCustomers()">Search</button>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div [ngClass]="selectedCustomer ? 'col-12 col-lg-7' : 'col-12'">
+    <div class="surface-panel">
+      <div *ngIf="loading" class="skeleton-box" style="height: 200px"></div>
+      <div *ngIf="!loading && customers.length === 0" class="text-center py-5 text-secondary">
+        No customer profiles found.
+      </div>
+      <div *ngIf="!loading && customers.length > 0" class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr class="font-mono-tech text-muted">
+              <th>Customer</th>
+              <th>Phone</th>
+              <th>Orders</th>
+              <th class="text-end">Total Spent</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of customers">
+              <td>
+                <div class="fw-bold">{{ c.profile.full_name || 'Collector' }}</div>
+                <div class="small text-muted">{{ c.profile.email }}</div>
+              </td>
+              <td class="small">{{ c.profile.phone || '—' }}</td>
+              <td>{{ c.orderCount }}</td>
+              <td class="text-end price-tabular fw-semibold">{{ c.totalSpentPaise | inrCurrency }}</td>
+              <td class="text-end">
+                <button type="button" class="btn btn-sm btn-outline-dark" (click)="inspectCustomer(c)">
+                  History
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="selectedCustomer" class="col-12 col-lg-5">
+    <div class="surface-panel border-dark">
+      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+          <div class="font-mono-tech text-muted">Customer Profile</div>
+          <h2 class="h5 font-display fw-bold mb-0">{{ selectedCustomer.profile.full_name || selectedCustomer.profile.email }}</h2>
+        </div>
+        <button type="button" class="btn-close" aria-label="Close" (click)="selectedCustomer = null"></button>
+      </div>
+      <div class="small text-secondary mb-3">
+        Email: {{ selectedCustomer.profile.email }} · Joined {{ selectedCustomer.profile.created_at | date: 'mediumDate' }}
+      </div>
+      <div *ngIf="loadingOrders" class="skeleton-box" style="height: 100px"></div>
+      <p *ngIf="!loadingOrders && customerOrders.length === 0" class="small text-secondary mb-0">
+        No orders placed by this customer yet.
+      </p>
+      <div *ngFor="let ord of customerOrders" class="p-2 rounded border bg-light mb-2 d-flex justify-content-between align-items-center small">
+        <div>
+          <div class="fw-bold">{{ ord.order_number }}</div>
+          <div class="text-muted">{{ ord.created_at | date: 'shortDate' }} · {{ ord.order_status }}</div>
+        </div>
+        <span class="price-tabular fw-bold">{{ ord.total_paise | inrCurrency }}</span>
+      </div>
+    </div>
+  </div>
+</div>

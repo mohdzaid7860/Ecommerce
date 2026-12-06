@@ -1,0 +1,157 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <div class="font-mono-tech text-muted">Fulfillment</div>
+    <h1 class="h2 font-display fw-bold mb-0">Order Management</h1>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="surface-panel mb-4">
+  <div class="row g-3 align-items-center">
+    <div class="col-12 col-md-5">
+      <input
+        type="search"
+        class="form-control"
+        placeholder="Search order #, customer name, or email..."
+        [value]="searchQuery"
+        (input)="searchQuery = $any($event.target).value"
+        (keyup.enter)="loadOrders()"
+      />
+    </div>
+    <div class="col-8 col-md-4">
+      <select
+        class="form-select"
+        [value]="statusFilter"
+        (change)="statusFilter = $any($event.target).value; loadOrders()"
+      >
+        <option value="ALL">All Statuses</option>
+        <option *ngFor="let s of orderStatuses" [value]="s">{{ s }}</option>
+      </select>
+    </div>
+    <div class="col-4 col-md-3">
+      <button type="button" class="btn btn-dark w-100" (click)="loadOrders()">Apply Filter</button>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div [ngClass]="selectedOrder ? 'col-12 col-xl-7' : 'col-12'">
+    <div class="surface-panel">
+      <div *ngIf="loading" class="skeleton-box" style="height: 220px"></div>
+      <div *ngIf="!loading && orders.length === 0" class="text-center py-5 text-secondary">
+        No orders matching this filter.
+      </div>
+      <div *ngIf="!loading && orders.length > 0" class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr class="font-mono-tech text-muted">
+              <th>Order #</th>
+              <th>Customer</th>
+              <th>Status</th>
+              <th>Payment</th>
+              <th class="text-end">Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let o of orders" [class.table-active]="selectedOrder?.id === o.id">
+              <td>
+                <div class="fw-bold">{{ o.order_number }}</div>
+                <div class="small text-muted">{{ o.created_at | date: 'short' }}</div>
+              </td>
+              <td>
+                <div class="fw-semibold small">{{ o.customer_name }}</div>
+                <div class="small text-muted">{{ o.shipping_city }}, {{ o.shipping_state }}</div>
+              </td>
+              <td><span class="badge-atelier">{{ o.order_status }}</span></td>
+              <td class="small">{{ o.payment_status }}</td>
+              <td class="text-end price-tabular fw-semibold">{{ o.total_paise | inrCurrency }}</td>
+              <td class="text-end">
+                <button type="button" class="btn btn-sm btn-outline-dark" (click)="openOrder(o)">Manage</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Detail & Fulfillment Drawer -->
+  <div *ngIf="selectedOrder" class="col-12 col-xl-5">
+    <div class="surface-panel border-dark">
+      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+          <div class="font-mono-tech text-muted">Fulfillment Inspector</div>
+          <h2 class="h4 font-display fw-bold mb-0">{{ selectedOrder.order_number }}</h2>
+        </div>
+        <button type="button" class="btn-close" aria-label="Close" (click)="selectedOrder = null"></button>
+      </div>
+
+      <div class="small mb-3 p-3 rounded-3 bg-light border">
+        <div class="fw-bold">{{ selectedOrder.customer_name }} ({{ selectedOrder.customer_phone }})</div>
+        <div class="text-secondary">{{ selectedOrder.customer_email }}</div>
+        <div class="text-secondary mt-1">
+          {{ selectedOrder.shipping_address_line1 }},
+          {{ selectedOrder.shipping_city }}, {{ selectedOrder.shipping_state }} — {{ selectedOrder.shipping_postal_code }}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <div class="font-mono-tech text-muted mb-2">Ordered Items</div>
+        <div *ngFor="let item of selectedOrder.items" class="d-flex justify-content-between small py-1 border-bottom">
+          <span>{{ item.product_name }} × {{ item.quantity }}</span>
+          <span class="price-tabular">{{ item.line_total_paise | inrCurrency }}</span>
+        </div>
+        <div class="d-flex justify-content-between small pt-2">
+          <span>Shipping</span>
+          <span class="price-tabular">{{ selectedOrder.shipping_charge_paise | inrCurrency }}</span>
+        </div>
+        <div class="d-flex justify-content-between fw-bold pt-1">
+          <span>Total</span>
+          <span class="price-tabular">{{ selectedOrder.total_paise | inrCurrency }}</span>
+        </div>
+      </div>
+
+      <form [formGroup]="updateForm" (ngSubmit)="saveOrderUpdate()" class="row g-3">
+        <div class="col-6">
+          <label class="form-label small fw-semibold">Order Status</label>
+          <select formControlName="order_status" class="form-select">
+            <option *ngFor="let s of orderStatuses" [value]="s">{{ s }}</option>
+          </select>
+        </div>
+        <div class="col-6">
+          <label class="form-label small fw-semibold">Payment Status</label>
+          <select formControlName="payment_status" class="form-select">
+            <option *ngFor="let p of paymentStatuses" [value]="p">{{ p }}</option>
+          </select>
+        </div>
+        <div class="col-6">
+          <label class="form-label small fw-semibold">Courier Name</label>
+          <input type="text" formControlName="courier_name" class="form-control" placeholder="BlueDart / Delhivery" />
+        </div>
+        <div class="col-6">
+          <label class="form-label small fw-semibold">Tracking Number</label>
+          <input type="text" formControlName="tracking_number" class="form-control" placeholder="AWB..." />
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Payment Reference (required to mark Paid)</label>
+          <input type="text" formControlName="transaction_reference" class="form-control" placeholder="Cash receipt / UPI verification ID" />
+        </div>
+        <div class="col-12" *ngIf="updateForm.controls.order_status.value === 'Cancelled'">
+          <label class="form-label small fw-semibold">Cancellation Reason</label>
+          <input type="text" formControlName="cancelled_reason" class="form-control" />
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Admin Internal Notes</label>
+          <textarea formControlName="admin_notes" rows="2" class="form-control"></textarea>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn-atelier w-100" [disabled]="saving">
+            <span *ngIf="saving" class="spinner-border spinner-border-sm"></span>
+            <span>Save Order Changes</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,88 @@
+<div class="admin-shell d-flex min-vh-100">
+  <!-- Mobile Backdrop -->
+  <div
+    *ngIf="sidebarOpen"
+    class="admin-backdrop d-lg-none"
+    (click)="sidebarOpen = false"
+  ></div>
+
+  <!-- Dark Studio Sidebar -->
+  <aside class="admin-sidebar d-flex flex-column justify-content-between p-3 p-lg-4" [class.is-open]="sidebarOpen">
+    <div>
+      <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+        <a routerLink="/admin/dashboard" class="text-decoration-none text-white">
+          <div class="font-mono-tech text-warning mb-1">Studio Console</div>
+          <div class="font-display fw-bold fs-5">
+            {{ (settingsService.settings$ | async)?.store_name || 'ATELIER ADMIN' }}
+          </div>
+        </a>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-light d-lg-none"
+          aria-label="Close sidebar"
+          (click)="sidebarOpen = false"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <nav class="d-flex flex-column gap-1" aria-label="Admin navigation">
+        <a
+          *ngFor="let item of navItems"
+          [routerLink]="item.route"
+          routerLinkActive="is-active"
+          (click)="sidebarOpen = false"
+          class="admin-nav-link"
+        >
+          <i class="bi" [ngClass]="item.icon"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="pt-3 border-top border-secondary border-opacity-25 d-flex flex-column gap-2">
+      <a routerLink="/" target="_blank" class="admin-nav-link">
+        <i class="bi bi-arrow-up-right-square"></i>
+        <span>Open Storefront</span>
+      </a>
+      <button type="button" class="admin-nav-link text-danger border-0 bg-transparent text-start w-100" (click)="logout()">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Sign Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="admin-main flex-grow-1 d-flex flex-column min-w-0">
+    <header class="admin-topbar px-3 px-lg-4 py-3 bg-white border-bottom d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-3">
+        <button
+          type="button"
+          class="btn btn-outline-dark btn-sm d-lg-none"
+          aria-label="Open admin menu"
+          (click)="sidebarOpen = true"
+        >
+          <i class="bi bi-list"></i>
+        </button>
+        <span class="font-mono-tech text-muted">Role-Verified Admin Workspace</span>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 small">
+        <span class="badge-atelier badge-atelier--success">
+          <i class="bi bi-shield-check"></i> Admin
+        </span>
+        <span class="text-secondary d-none sm-inline" *ngIf="authService.user$ | async as user">
+          {{ user.email }}
+        </span>
+      </div>
+    </header>
+
+    <div *ngIf="!supabaseService.isConfigured" class="alert alert-warning rounded-0 mb-0 small">
+      <strong>Supabase is not configured:</strong> Set <code>supabaseUrl</code> and <code>supabaseAnonKey</code> in <code>src/environments/environment.ts</code>.
+    </div>
+
+    <main class="p-3 p-md-4 flex-grow-1">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

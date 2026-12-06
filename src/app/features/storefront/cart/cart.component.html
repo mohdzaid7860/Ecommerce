@@ -1,0 +1,129 @@
+<section class="container section-pad pt-4">
+  <div class="mb-4 pb-3 border-bottom d-flex flex-wrap align-items-end justify-content-between gap-2">
+    <div>
+      <div class="eyebrow mb-2">Your Selection</div>
+      <h1 class="display-section mb-0">Shopping Bag</h1>
+    </div>
+    <a routerLink="/shop" class="btn-atelier btn-atelier--outline btn-atelier--sm">
+      Continue Exploring
+    </a>
+  </div>
+
+  <ng-container *ngIf="cartService.items$ | async as items">
+    <app-empty-state
+      *ngIf="items.length === 0"
+      title="Your studio bag is empty"
+      description="Explore archival prints, motion objects, and collector monographs to add editions to your bag."
+      ctaLabel="Explore Shop"
+      ctaRoute="/shop"
+    ></app-empty-state>
+
+    <div *ngIf="items.length > 0" class="row g-4">
+      <div class="col-12 col-lg-8">
+        <div class="d-flex flex-column gap-3">
+          <div *ngFor="let item of items" class="surface-panel d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+            <a [routerLink]="['/shop', item.slug]" class="flex-shrink-0">
+              <img
+                [src]="item.imageUrl"
+                [alt]="item.name"
+                class="rounded-3 object-fit-cover bg-dark"
+                style="width: 96px; height: 112px"
+              />
+            </a>
+
+            <div class="flex-grow-1">
+              <div class="font-mono-tech text-muted">{{ item.sku }}</div>
+              <a [routerLink]="['/shop', item.slug]" class="h5 font-display fw-bold text-decoration-none text-reset d-block mb-1">
+                {{ item.name }}
+              </a>
+              <div class="price-tabular small text-secondary">
+                {{ item.unitPricePaise | inrCurrency }} each
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between justify-content-sm-end gap-3">
+              <div class="d-inline-flex align-items-center border rounded-pill bg-light px-2">
+                <button
+                  type="button"
+                  class="btn btn-link btn-sm text-dark text-decoration-none"
+                  (click)="changeQuantity(item, -1)"
+                  aria-label="Decrease quantity"
+                >
+                  <i class="bi bi-dash"></i>
+                </button>
+                <span class="px-2 font-mono-tech fw-bold">{{ item.quantity }}</span>
+                <button
+                  type="button"
+                  class="btn btn-link btn-sm text-dark text-decoration-none"
+                  (click)="changeQuantity(item, 1)"
+                  [disabled]="item.quantity >= item.maxStock"
+                  aria-label="Increase quantity"
+                >
+                  <i class="bi bi-plus"></i>
+                </button>
+              </div>
+
+              <div class="price-tabular fw-bold text-end" style="min-width: 90px">
+                {{ (item.unitPricePaise * item.quantity) | inrCurrency }}
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm rounded-circle"
+                (click)="removeItem(item.productId)"
+                aria-label="Remove item"
+              >
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="surface-panel">
+          <h2 class="h4 font-display fw-bold mb-3">Order Summary</h2>
+
+          <div
+            *ngIf="shippingSettings.free_shipping_enabled"
+            class="p-3 rounded-3 bg-light border small mb-3"
+          >
+            <span *ngIf="freeShippingRemainingPaise > 0">
+              Add <strong>{{ freeShippingRemainingPaise | inrCurrency }}</strong> more for complimentary delivery.
+            </span>
+            <span *ngIf="freeShippingRemainingPaise === 0" class="text-success fw-semibold">
+              <i class="bi bi-check-circle-fill me-1"></i>You qualify for complimentary delivery!
+            </span>
+          </div>
+
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-secondary">Subtotal</span>
+            <span class="price-tabular fw-semibold">{{ subtotalPaise | inrCurrency }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+            <span class="text-secondary">Estimated Shipping</span>
+            <span class="price-tabular fw-semibold">
+              <span *ngIf="loadingShipping" class="spinner-border spinner-border-sm"></span>
+              <span *ngIf="!loadingShipping">
+                {{ estimatedShippingPaise === 0 ? 'Complimentary' : (estimatedShippingPaise | inrCurrency) }}
+              </span>
+            </span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-baseline mb-4">
+            <span class="fw-bold fs-5">Total</span>
+            <span class="price-tabular fw-bold fs-4">{{ finalTotalPaise | inrCurrency }}</span>
+          </div>
+
+          <a routerLink="/checkout" class="btn-atelier w-100 mb-2">
+            <span>Proceed to Checkout</span>
+            <i class="bi bi-arrow-right"></i>
+          </a>
+          <p class="small text-secondary text-center mb-0">
+            {{ shippingSettings.estimated_delivery_message }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</section>

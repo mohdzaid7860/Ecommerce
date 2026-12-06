@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <rect width="800" height="1000" fill="#1B1B1F"/>
+  <rect x="140" y="210" width="380" height="520" rx="8" fill="#2A2A30" stroke="#F4EFE6" stroke-opacity="0.25"/>
+  <rect x="190" y="245" width="380" height="520" rx="8" fill="#F4EFE6" stroke="#121215" stroke-width="2"/>
+  <rect x="240" y="280" width="380" height="520" rx="8" fill="#D4572A"/>
+  <circle cx="430" cy="520" r="88" fill="#121215"/>
+  <circle cx="465" cy="520" r="88" stroke="#F4EFE6" stroke-width="3"/>
+  <text x="90" y="895" fill="#F4EFE6" font-family="monospace" font-size="20" letter-spacing="5">120-FRAME FLIPBOOK ANTHOLOGY</text>
+</svg>

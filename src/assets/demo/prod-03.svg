@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <rect width="800" height="1000" fill="#F2ECE1"/>
+  <rect x="130" y="130" width="540" height="740" fill="#141416"/>
+  <path d="M180 650 C 260 220, 520 760, 620 260" stroke="#D4572A" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="180" cy="650" r="14" fill="#F4EFE6"/>
+  <circle cx="620" cy="260" r="14" fill="#F4EFE6"/>
+  <line x1="180" y1="650" x2="260" y2="220" stroke="#F4EFE6" stroke-opacity="0.4" stroke-dasharray="8 8" stroke-width="2"/>
+  <line x1="520" y1="760" x2="620" y2="260" stroke="#F4EFE6" stroke-opacity="0.4" stroke-dasharray="8 8" stroke-width="2"/>
+  <text x="175" y="790" fill="#F4EFE6" font-family="monospace" font-size="22" letter-spacing="4">BEZIER MONOGRAPH · 96PP</text>
+</svg>

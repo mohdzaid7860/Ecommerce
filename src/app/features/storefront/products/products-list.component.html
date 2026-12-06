@@ -1,0 +1,93 @@
+<section class="container section-pad pt-4 pt-md-5">
+  <!-- Header -->
+  <div class="row align-items-end g-3 mb-4 pb-3 border-bottom">
+    <div class="col-12 col-lg-7">
+      <div class="eyebrow mb-2">Studio Catalog</div>
+      <h1 class="display-section mb-1">All Editions &amp; Objects</h1>
+      <p class="text-secondary mb-0">
+        Every piece is fetched live from our studio inventory with transparent stock availability.
+      </p>
+    </div>
+    <div class="col-12 col-lg-5 d-flex justify-content-lg-end">
+      <span class="font-mono-tech text-muted">
+        {{ products.length }} {{ products.length === 1 ? 'edition' : 'editions' }} available
+      </span>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="row g-3 align-items-center mb-4">
+    <div class="col-12 col-lg-6">
+      <div class="d-flex flex-wrap gap-2">
+        <button
+          type="button"
+          class="filter-pill"
+          [class.is-active]="selectedCategory === 'all'"
+          (click)="selectCategory('all')"
+        >
+          All
+        </button>
+        <button
+          *ngFor="let cat of categories"
+          type="button"
+          class="filter-pill"
+          [class.is-active]="selectedCategory === cat.slug"
+          (click)="selectCategory(cat.slug)"
+        >
+          {{ cat.name }}
+        </button>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-7 col-lg-3">
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0">
+          <i class="bi bi-search text-muted"></i>
+        </span>
+        <input
+          type="search"
+          class="form-control border-start-0"
+          placeholder="Search editions or SKU..."
+          [value]="searchTerm"
+          (input)="onSearchChange($event)"
+          aria-label="Search products"
+        />
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-5 col-lg-3">
+      <select class="form-select" [value]="sortBy" (change)="onSortChange($event)" aria-label="Sort products">
+        <option value="newest">Sort: Newest First</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+        <option value="name_asc">Name: A to Z</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage" class="alert alert-danger d-flex align-items-center justify-content-between">
+    <span>{{ errorMessage }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadProducts()">Retry</button>
+  </div>
+
+  <!-- Loading Skeletons -->
+  <app-product-skeleton *ngIf="loading" [count]="6"></app-product-skeleton>
+
+  <!-- Empty State -->
+  <app-empty-state
+    *ngIf="!loading && !errorMessage && products.length === 0"
+    title="No matching editions found"
+    description="Try clearing your search or selecting a different studio category."
+    ctaLabel="Reset Filters"
+    [ctaRoute]="['/shop']"
+    (click)="clearFilters()"
+  ></app-empty-state>
+
+  <!-- Product Grid -->
+  <div *ngIf="!loading && products.length > 0" class="row g-4">
+    <div *ngFor="let product of products" class="col-12 col-sm-6 col-lg-4">
+      <app-product-card [product]="product" (addToCart)="onAddToCart($event)"></app-product-card>
+    </div>
+  </div>
+</section>

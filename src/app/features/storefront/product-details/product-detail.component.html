@@ -1,0 +1,286 @@
+<section class="container section-pad pt-4">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="row g-5">
+    <div class="col-12 col-lg-7">
+      <div class="skeleton-box" style="aspect-ratio: 4/5"></div>
+    </div>
+    <div class="col-12 col-lg-5">
+      <div class="skeleton-box mb-3" style="height: 24px; width: 40%"></div>
+      <div class="skeleton-box mb-3" style="height: 44px; width: 85%"></div>
+      <div class="skeleton-box mb-4" style="height: 120px"></div>
+      <div class="skeleton-box" style="height: 54px"></div>
+    </div>
+  </div>
+
+  <!-- Not Found -->
+  <app-empty-state
+    *ngIf="!loading && notFound"
+    title="Edition not found"
+    description="This product may have been unpublished, archived, or the URL may have changed."
+    ctaLabel="Return to Shop"
+    ctaRoute="/shop"
+  ></app-empty-state>
+
+  <!-- Product Detail Content -->
+  <ng-container *ngIf="!loading && product">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a routerLink="/" class="text-decoration-none text-secondary">Home</a></li>
+        <li class="breadcrumb-item"><a routerLink="/shop" class="text-decoration-none text-secondary">Shop</a></li>
+        <li *ngIf="product.category" class="breadcrumb-item">
+          <a
+            [routerLink]="['/shop']"
+            [queryParams]="{ category: product.category.slug }"
+            class="text-decoration-none text-secondary"
+          >
+            {{ product.category.name }}
+          </a>
+        </li>
+        <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">{{ product.name }}</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4 g-lg-5">
+      <!-- Image Gallery with Optical Zoom -->
+      <div class="col-12 col-lg-7">
+        <div
+          class="gallery-stage rounded-4 overflow-hidden border position-relative bg-dark"
+          (mouseenter)="isZoomed = true"
+          (mouseleave)="isZoomed = false"
+          (mousemove)="onMouseMoveZoom($event)"
+          (click)="lightboxOpen = true"
+          role="button"
+          tabindex="0"
+          (keydown.enter)="lightboxOpen = true"
+          aria-label="Click to zoom product image"
+        >
+          <img
+            [src]="activeImageUrl"
+            [alt]="product.name"
+            class="w-100 h-100 object-fit-cover gallery-main-img"
+            [class.is-zoomed]="isZoomed"
+            [style.transform-origin]="zoomOrigin"
+          />
+          <span class="zoom-hint badge-atelier badge-atelier--dark">
+            <i class="bi bi-zoom-in"></i> Hover or click to inspect
+          </span>
+        </div>
+
+        <div *ngIf="(product.images?.length || 0) > 1" class="d-flex flex-wrap gap-2 mt-3">
+          <button
+            *ngFor="let img of product.images; let i = index"
+            type="button"
+            class="thumb-btn rounded-3 overflow-hidden border p-0"
+            [class.is-active]="i === selectedImageIndex"
+            (click)="selectedImageIndex = i"
+            [attr.aria-label]="'View image ' + (i + 1)"
+          >
+            <img [src]="img.image_url" [alt]="img.alt_text || product.name" class="w-100 h-100 object-fit-cover" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Product Info & Purchase Box -->
+      <div class="col-12 col-lg-5">
+        <div class="sticky-purchase-panel">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <span class="eyebrow">{{ product.category?.name || 'Studio Edition' }}</span>
+            <span class="font-mono-tech text-muted">SKU: {{ product.sku }}</span>
+          </div>
+
+          <h1 class="display-section mb-3">{{ product.name }}</h1>
+
+          <!-- Rating & Stock -->
+          <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+            <div *ngIf="reviews.length > 0" class="d-flex align-items-center gap-1 small">
+              <i class="bi bi-star-fill text-warning"></i>
+              <span class="fw-bold">{{ averageRating }}</span>
+              <span class="text-secondary">({{ reviews.length }} verified)</span>
+            </div>
+            <span
+              class="badge-atelier"
+              [ngClass]="
+                product.stock_quantity > 5
+                  ? 'badge-atelier--success'
+                  : product.stock_quantity > 0
+                  ? 'badge-atelier--warning'
+                  : 'badge-atelier--danger'
+              "
+            >
+              {{
+                product.stock_quantity > 5
+                  ? 'In Stock (' + product.stock_quantity + ' available)'
+                  : product.stock_quantity > 0
+                  ? 'Limited Stock: ' + product.stock_quantity + ' left'
+                  : 'Out of Stock'
+              }}
+            </span>
+          </div>
+
+          <!-- Pricing -->
+          <div class="d-flex align-items-baseline gap-3 mb-4 pb-3 border-bottom">
+            <span class="price-tabular display-6 fw-bold">
+              {{ (product.discount_price_paise ?? product.price_paise) | inrCurrency }}
+            </span>
+            <span *ngIf="hasDiscount" class="price-tabular fs-5 text-muted text-decoration-line-through">
+              {{ product.price_paise | inrCurrency }}
+            </span>
+          </div>
+
+          <p class="text-secondary mb-4">{{ product.description }}</p>
+
+          <!-- Specs -->
+          <div class="row g-2 mb-4" *ngIf="product.dimensions || product.edition_info">
+            <div class="col-6" *ngIf="product.dimensions">
+              <div class="p-3 rounded-3 bg-white border small">
+                <div class="font-mono-tech text-muted">Dimensions</div>
+                <div class="fw-semibold">{{ product.dimensions }}</div>
+              </div>
+            </div>
+            <div class="col-6" *ngIf="product.edition_info">
+              <div class="p-3 rounded-3 bg-white border small">
+                <div class="font-mono-tech text-muted">Edition</div>
+                <div class="fw-semibold">{{ product.edition_info }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quantity + Add to Cart -->
+          <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+            <div class="qty-stepper d-inline-flex align-items-center border rounded-pill bg-white px-2">
+              <button
+                type="button"
+                class="btn btn-link text-dark text-decoration-none px-2"
+                (click)="adjustQuantity(-1)"
+                [disabled]="quantity <= 1"
+                aria-label="Decrease quantity"
+              >
+                <i class="bi bi-dash"></i>
+              </button>
+              <span class="px-3 font-mono-tech fw-bold">{{ quantity }}</span>
+              <button
+                type="button"
+                class="btn btn-link text-dark text-decoration-none px-2"
+                (click)="adjustQuantity(1)"
+                [disabled]="quantity >= product.stock_quantity"
+                aria-label="Increase quantity"
+              >
+                <i class="bi bi-plus"></i>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="btn-atelier flex-grow-1"
+              [disabled]="product.stock_quantity <= 0"
+              (click)="addToCart()"
+            >
+              <i class="bi bi-bag-plus"></i>
+              <span>{{ product.stock_quantity > 0 ? 'Add to Bag' : 'Currently Sold Out' }}</span>
+            </button>
+          </div>
+
+          <div class="p-3 rounded-3 bg-white border small text-secondary d-flex flex-column gap-2">
+            <div><i class="bi bi-shield-check me-2 text-dark"></i>Protective archival tube / flat-pack courier shipping</div>
+            <div><i class="bi bi-arrow-counterclockwise me-2 text-dark"></i>Clear shipping &amp; return policies calculated at checkout</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <section class="mt-5 pt-5 border-top">
+      <div class="row g-4">
+        <div class="col-12 col-lg-7">
+          <div class="eyebrow mb-2">Collector Feedback</div>
+          <h2 class="h2 font-display fw-bold mb-4">
+            Verified Reviews ({{ reviews.length }})
+          </h2>
+
+          <div *ngIf="reviews.length === 0" class="surface-panel">
+            <p class="text-secondary mb-0">
+              No approved reviews for this edition yet. Verified buyers can leave the first review.
+            </p>
+          </div>
+
+          <div class="d-flex flex-column gap-3" *ngIf="reviews.length > 0">
+            <div *ngFor="let rev of reviews" class="surface-panel">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="fw-bold">{{ rev.author_name }}</span>
+                  <span *ngIf="rev.is_verified_purchase" class="badge-atelier badge-atelier--success">
+                    Verified Purchase
+                  </span>
+                </div>
+                <span class="small text-muted">{{ rev.created_at | date: 'mediumDate' }}</span>
+              </div>
+              <div class="text-warning small mb-2">
+                <i *ngFor="let s of [1,2,3,4,5]" class="bi" [ngClass]="s <= rev.rating ? 'bi-star-fill' : 'bi-star'"></i>
+              </div>
+              <div class="fw-semibold mb-1" *ngIf="rev.title">{{ rev.title }}</div>
+              <p class="text-secondary mb-0">{{ rev.comment }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+          <div class="surface-panel">
+            <h3 class="h5 font-display fw-bold mb-2">Write a Review</h3>
+            <p *ngIf="!(authService.isAuthenticated$ | async)" class="small text-secondary mb-3">
+              Please <a routerLink="/auth/login">sign in</a> with an account that has purchased this edition to leave a verified review.
+            </p>
+            <p *ngIf="(authService.isAuthenticated$ | async) && !canSubmitReview" class="small text-secondary mb-0">
+              Verified reviews are restricted to customers who have purchased this edition.
+            </p>
+            <form *ngIf="canSubmitReview && !reviewSubmitted" [formGroup]="reviewForm" (ngSubmit)="submitReview()">
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Rating</label>
+                <select formControlName="rating" class="form-select">
+                  <option [ngValue]="5">5 — Exceptional</option>
+                  <option [ngValue]="4">4 — Great</option>
+                  <option [ngValue]="3">3 — Good</option>
+                  <option [ngValue]="2">2 — Fair</option>
+                  <option [ngValue]="1">1 — Poor</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Headline (optional)</label>
+                <input type="text" formControlName="title" class="form-control" placeholder="Print quality & finish" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Your Review</label>
+                <textarea formControlName="comment" rows="3" class="form-control" placeholder="Share your experience with this edition..."></textarea>
+              </div>
+              <button type="submit" class="btn-atelier w-100" [disabled]="submittingReview">
+                {{ submittingReview ? 'Submitting...' : 'Submit Verified Review' }}
+              </button>
+            </form>
+            <div *ngIf="reviewSubmitted" class="alert alert-success small mb-0">
+              Thank you! Your review has been queued for studio approval.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Related Editions -->
+    <section *ngIf="relatedProducts.length > 0" class="mt-5 pt-5 border-top">
+      <div class="eyebrow mb-2">Continue Exploring</div>
+      <h2 class="h2 font-display fw-bold mb-4">Related Editions</h2>
+      <div class="row g-4">
+        <div *ngFor="let rel of relatedProducts" class="col-12 col-sm-6 col-lg-3">
+          <app-product-card [product]="rel" (addToCart)="onAddRelated($event)"></app-product-card>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+</section>
+
+<!-- Lightbox Zoom Modal -->
+<div *ngIf="lightboxOpen && product" class="lightbox-overlay" (click)="lightboxOpen = false">
+  <button type="button" class="btn btn-light rounded-circle lightbox-close" aria-label="Close zoom">
+    <i class="bi bi-x-lg"></i>
+  </button>
+  <img [src]="activeImageUrl" [alt]="product.name" class="lightbox-img" (click)="$event.stopPropagation()" />
+</div>

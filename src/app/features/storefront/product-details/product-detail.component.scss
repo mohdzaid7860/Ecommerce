@@ -1,0 +1,64 @@
+.gallery-stage {
+  aspect-ratio: 4 / 5;
+  cursor: zoom-in;
+}
+
+.gallery-main-img {
+  transition: transform 280ms ease;
+
+  &.is-zoomed {
+    transform: scale(1.75);
+  }
+}
+
+.zoom-hint {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  pointer-events: none;
+}
+
+.thumb-btn {
+  width: 78px;
+  height: 94px;
+  opacity: 0.65;
+  transition: opacity 150ms ease, border-color 150ms ease;
+
+  &.is-active,
+  &:hover {
+    opacity: 1;
+    border-color: var(--brand-accent) !important;
+    border-width: 2px !important;
+  }
+}
+
+.sticky-purchase-panel {
+  position: sticky;
+  top: 6rem;
+}
+
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  background: rgba(10, 10, 12, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.lightbox-img {
+  max-width: 92vw;
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.lightbox-close {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  width: 44px;
+  height: 44px;
+}

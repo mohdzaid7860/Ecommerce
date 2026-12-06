@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <rect width="800" height="1000" fill="#1C1917"/>
+  <rect x="170" y="250" width="230" height="230" rx="12" fill="#C9A25E"/>
+  <rect x="400" y="420" width="230" height="230" rx="12" fill="#B08944" stroke="#F4EFE6" stroke-opacity="0.3"/>
+  <rect x="200" y="280" width="170" height="170" stroke="#1C1917" stroke-width="2" stroke-dasharray="6 6"/>
+  <text x="90" y="880" fill="#F4EFE6" font-family="monospace" font-size="20" letter-spacing="5">SOLID BRASS WEIGHTS // 16:9</text>
+</svg>

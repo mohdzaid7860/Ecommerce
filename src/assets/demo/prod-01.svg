@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <rect width="800" height="1000" fill="#121215"/>
+  <rect x="64" y="64" width="672" height="872" stroke="#F4EFE6" stroke-opacity="0.18" stroke-width="2"/>
+  <circle cx="400" cy="430" r="210" stroke="#D4572A" stroke-width="32"/>
+  <circle cx="400" cy="430" r="130" stroke="#F4EFE6" stroke-width="4" stroke-dasharray="14 14"/>
+  <path d="M190 430H610M400 220V640" stroke="#F4EFE6" stroke-opacity="0.45" stroke-width="2"/>
+  <rect x="275" y="305" width="250" height="250" transform="rotate(45 400 430)" stroke="#D4572A" stroke-width="3"/>
+  <text x="88" y="830" fill="#F4EFE6" font-family="monospace" font-size="22" letter-spacing="6">EDITION // KINETIC STUDY 01</text>
+  <text x="88" y="875" fill="#9A968E" font-family="monospace" font-size="16" letter-spacing="4">3-COLOR SILKSCREEN · 50 × 70 CM</text>
+</svg>

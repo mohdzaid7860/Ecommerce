@@ -1,0 +1,80 @@
+// ============================================================================
+// Design System Tokens (Configurable CSS Custom Properties + SCSS Variables)
+// ============================================================================
+
+:root {
+  // Brand tokens (dynamically synchronized with store_settings)
+  --brand-primary: #111113;
+  --brand-accent: #d4572a;
+  --brand-accent-hover: #b8441c;
+
+  // Surfaces
+  --surface-canvas: #f6f3ec;
+  --surface-paper: #fbf9f5;
+  --surface-elevated: #ffffff;
+  --surface-muted: #ebe6dc;
+  --surface-dark: #0d0d10;
+  --surface-dark-elevated: #17171c;
+
+  // Ink
+  --ink-primary: #111113;
+  --ink-secondary: #524e47;
+  --ink-muted: #868076;
+  --ink-inverse: #f6f3ec;
+  --ink-inverse-muted: #a29d93;
+
+  // Borders
+  --border-subtle: rgba(17, 17, 19, 0.1);
+  --border-strong: rgba(17, 17, 19, 0.22);
+  --border-inverse: rgba(246, 243, 236, 0.14);
+
+  // Semantic status
+  --status-success: #1f6f4a;
+  --status-warning: #b86e00;
+  --status-danger: #b92b27;
+  --status-info: #22548a;
+
+  // Typography
+  --font-display: 'Syne', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  // Spacing scale
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6.5rem;
+
+  // Radii & Shadows
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 12px 32px -12px rgba(17, 17, 19, 0.12);
+  --shadow-lift: 0 24px 48px -16px rgba(17, 17, 19, 0.18);
+
+  // Motion
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 200ms;
+  --duration-base: 380ms;
+  --duration-slow: 650ms;
+}
+
+// Bootstrap 5 SCSS Overrides
+$primary: #111113;
+$secondary: #524e47;
+$danger: #b92b27;
+$success: #1f6f4a;
+$warning: #b86e00;
+$body-bg: #f6f3ec;
+$body-color: #111113;
+$font-family-sans-serif: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+$border-radius: 10px;
+$border-radius-sm: 4px;
+$border-radius-lg: 18px;

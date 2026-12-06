@@ -1,0 +1,130 @@
+<section class="container section-pad pt-4" *ngIf="settingsService.settings$ | async as store">
+  <div class="mb-5 pb-3 border-bottom">
+    <div class="eyebrow mb-2">Studio Information</div>
+    <h1 class="display-section mb-0">{{ pageTitle }}</h1>
+  </div>
+
+  <!-- ABOUT -->
+  <div *ngIf="pageType === 'about'" class="row g-5 align-items-center">
+    <div class="col-12 col-lg-7">
+      <p class="lead mb-4">
+        [EDITABLE PLACEHOLDER CONTENT] {{ store.store_name }} is an independent graphic design and animation practice producing tactile editions, kinetic objects, and visual monographs.
+      </p>
+      <p class="text-secondary mb-4">
+        Replace this section with the studio owner's biography, creative discipline, awards, and production ethos before launching publicly.
+      </p>
+      <a routerLink="/shop" class="btn-atelier">Explore Current Editions</a>
+    </div>
+    <div class="col-12 col-lg-5">
+      <div class="surface-panel p-4">
+        <div class="font-mono-tech text-muted mb-2">Studio Coordinates</div>
+        <div class="fw-bold mb-1">{{ store.store_name }}</div>
+        <div class="small text-secondary mb-2">{{ store.store_address }}</div>
+        <div class="small text-secondary">{{ store.contact_email }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <div *ngIf="pageType === 'contact'" class="row g-5">
+    <div class="col-12 col-lg-5">
+      <div class="surface-panel h-100">
+        <h2 class="h4 font-display fw-bold mb-3">Direct Studio Contact</h2>
+        <p class="text-secondary small mb-4">
+          Questions about an edition, custom framing, or animation commissions? Reach out directly.
+        </p>
+        <div class="d-flex flex-column gap-3 small">
+          <div><strong>Email:</strong> {{ store.contact_email }}</div>
+          <div><strong>Phone:</strong> {{ store.contact_phone }}</div>
+          <div><strong>Address:</strong> {{ store.store_address }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-7">
+      <div class="surface-panel">
+        <h2 class="h4 font-display fw-bold mb-3">Send a Message</h2>
+        <div *ngIf="contactSubmitted" class="alert alert-success small">
+          Thank you! Your inquiry has been recorded.
+        </div>
+        <form [formGroup]="contactForm" (ngSubmit)="submitContact()" class="row g-3" novalidate>
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold">Name</label>
+            <input type="text" formControlName="name" class="form-control" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label small fw-semibold">Email</label>
+            <input type="email" formControlName="email" class="form-control" />
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Subject</label>
+            <input type="text" formControlName="subject" class="form-control" />
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Message</label>
+            <textarea formControlName="message" rows="4" class="form-control"></textarea>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn-atelier" [disabled]="submittingContact">
+              {{ submittingContact ? 'Sending...' : 'Send Inquiry' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div *ngIf="pageType === 'faq'" class="accordion" id="studioFaq">
+    <div *ngFor="let item of faqs; let i = index" class="accordion-item border rounded-3 mb-3 overflow-hidden">
+      <h2 class="accordion-header">
+        <button
+          class="accordion-button fw-semibold"
+          [class.collapsed]="i !== 0"
+          type="button"
+          data-bs-toggle="collapse"
+          [attr.data-bs-target]="'#faq-' + i"
+        >
+          {{ item.q }}
+        </button>
+      </h2>
+      <div [id]="'faq-' + i" class="accordion-collapse collapse" [class.show]="i === 0" data-bs-parent="#studioFaq">
+        <div class="accordion-body text-secondary">{{ item.a }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POLICIES (Editable Placeholder Templates) -->
+  <div *ngIf="pageType === 'privacy' || pageType === 'terms' || pageType === 'shipping' || pageType === 'returns'" class="surface-panel p-4 p-md-5" style="max-width: 820px">
+    <div class="alert alert-secondary small mb-4">
+      <strong>Placeholder Policy Template:</strong> Review and customize this legal/business text with the store owner before going live.
+    </div>
+
+    <ng-container *ngIf="pageType === 'privacy'">
+      <h2 class="h4 font-display fw-bold mb-3">1. Information We Collect</h2>
+      <p class="text-secondary">We collect only the contact, delivery address, and order details necessary to fulfill your purchases and maintain your customer account.</p>
+      <h2 class="h4 font-display fw-bold mb-3 mt-4">2. Data Isolation &amp; Security</h2>
+      <p class="text-secondary">Customer profiles, saved addresses, and order history are protected by PostgreSQL Row Level Security so only you and authorized store administrators can view your order records.</p>
+    </ng-container>
+
+    <ng-container *ngIf="pageType === 'terms'">
+      <h2 class="h4 font-display fw-bold mb-3">1. Limited Editions &amp; Pricing</h2>
+      <p class="text-secondary">All prices are listed in Indian Rupees (INR). Stock availability is validated atomically at checkout.</p>
+      <h2 class="h4 font-display fw-bold mb-3 mt-4">2. Intellectual Property</h2>
+      <p class="text-secondary">Artwork, motion sequences, and typographic designs remain the copyright of {{ store.store_name }}.</p>
+    </ng-container>
+
+    <ng-container *ngIf="pageType === 'shipping'">
+      <h2 class="h4 font-display fw-bold mb-3">1. Dispatch &amp; Packaging</h2>
+      <p class="text-secondary">Orders are inspected, packed in protective archival sleeves/tubes, and dispatched within 2–4 business days unless otherwise stated.</p>
+      <h2 class="h4 font-display fw-bold mb-3 mt-4">2. Delivery Charges</h2>
+      <p class="text-secondary">Delivery rates and free-shipping thresholds are configured dynamically by the store administrator and calculated at checkout.</p>
+    </ng-container>
+
+    <ng-container *ngIf="pageType === 'returns'">
+      <h2 class="h4 font-display fw-bold mb-3">1. Damaged in Transit</h2>
+      <p class="text-secondary">If an edition arrives damaged, please contact {{ store.contact_email }} within 48 hours of delivery with photos of the packaging and item for a replacement or refund.</p>
+      <h2 class="h4 font-display fw-bold mb-3 mt-4">2. Change of Mind</h2>
+      <p class="text-secondary">Customize your store's return window and restocking terms here prior to launch.</p>
+    </ng-container>
+  </div>
+</section>

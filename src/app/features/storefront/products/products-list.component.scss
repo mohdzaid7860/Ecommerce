@@ -1,0 +1,21 @@
+.filter-pill {
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  color: var(--ink-secondary);
+  border-radius: var(--radius-pill);
+  padding: 0.45rem 1rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  transition: all 180ms ease;
+
+  &:hover {
+    border-color: var(--brand-primary);
+    color: var(--ink-primary);
+  }
+
+  &.is-active {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: var(--ink-inverse);
+  }
+}

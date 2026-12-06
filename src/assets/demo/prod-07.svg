@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <rect width="800" height="1000" fill="#F4EFE6"/>
+  <text x="90" y="340" fill="#141416" font-family="sans-serif" font-weight="800" font-size="210">Aa</text>
+  <text x="96" y="540" fill="#D4572A" font-family="serif" font-style="italic" font-size="140">Kinetic</text>
+  <line x1="90" y1="620" x2="710" y2="620" stroke="#141416" stroke-width="3"/>
+  <text x="90" y="685" fill="#141416" font-family="monospace" font-size="22" letter-spacing="4">SPECIMEN NO. 07 · 48 PAGES</text>
+</svg>

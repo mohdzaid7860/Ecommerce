@@ -1,0 +1,185 @@
+// ============================================================================
+// Reusable UI Components: Buttons, Cards, Form Controls, Badges, Modals
+// ============================================================================
+
+.btn-atelier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.65rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.92rem;
+  letter-spacing: 0.01em;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--brand-primary);
+  background-color: var(--brand-primary);
+  color: var(--ink-inverse);
+  transition: transform var(--duration-fast) var(--ease-editorial),
+              background-color var(--duration-fast) var(--ease-editorial),
+              border-color var(--duration-fast) var(--ease-editorial),
+              box-shadow var(--duration-fast) var(--ease-editorial);
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: var(--brand-accent);
+    border-color: var(--brand-accent);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+  }
+
+  &--outline {
+    background-color: transparent;
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+
+    &:hover:not(:disabled) {
+      background-color: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: var(--ink-inverse);
+    }
+  }
+
+  &--inverse {
+    background-color: var(--surface-canvas);
+    border-color: var(--surface-canvas);
+    color: var(--ink-primary);
+
+    &:hover:not(:disabled) {
+      background-color: var(--brand-accent);
+      border-color: var(--brand-accent);
+      color: #fff;
+    }
+  }
+
+  &--accent {
+    background-color: var(--brand-accent);
+    border-color: var(--brand-accent);
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background-color: var(--brand-accent-hover);
+      border-color: var(--brand-accent-hover);
+    }
+  }
+
+  &--sm {
+    padding: 0.5rem 1.1rem;
+    font-size: 0.82rem;
+  }
+}
+
+.editorial-card {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: transform var(--duration-base) var(--ease-editorial),
+              box-shadow var(--duration-base) var(--ease-editorial),
+              border-color var(--duration-base) var(--ease-editorial);
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--border-strong);
+  }
+}
+
+.surface-panel {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}
+
+.surface-dark-section {
+  background-color: var(--surface-dark);
+  color: var(--ink-inverse);
+}
+
+.form-control,
+.form-select {
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-subtle);
+  background-color: var(--surface-elevated);
+  padding: 0.72rem 0.95rem;
+  font-size: 0.94rem;
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+
+  &:focus {
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px rgba(212, 87, 42, 0.14);
+  }
+}
+
+.badge-atelier {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+  background: var(--surface-muted);
+  color: var(--ink-primary);
+
+  &--accent {
+    background: var(--brand-accent);
+    color: #fff;
+  }
+
+  &--dark {
+    background: var(--brand-primary);
+    color: var(--ink-inverse);
+  }
+
+  &--success {
+    background: rgba(31, 111, 74, 0.12);
+    color: var(--status-success);
+  }
+
+  &--warning {
+    background: rgba(184, 110, 0, 0.14);
+    color: var(--status-warning);
+  }
+
+  &--danger {
+    background: rgba(185, 43, 39, 0.12);
+    color: var(--status-danger);
+  }
+}
+
+.section-pad {
+  padding-top: clamp(3.5rem, 6vw, 6.5rem);
+  padding-bottom: clamp(3.5rem, 6vw, 6.5rem);
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  z-index: 2000;
+  background: var(--brand-primary);
+  color: var(--ink-inverse);
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-sm);
+
+  &:focus {
+    left: 0.5rem;
+  }
+}

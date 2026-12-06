@@ -1,0 +1,106 @@
+<section class="container section-pad">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+      <div class="surface-panel p-4 p-md-5">
+        <div class="eyebrow mb-2">Collector Access</div>
+
+        <div *ngIf="infoBanner" class="alert alert-info small mb-4">
+          {{ infoBanner }}
+        </div>
+
+        <!-- Login -->
+        <ng-container *ngIf="mode === 'login'">
+          <h1 class="h2 font-display fw-bold mb-2">Sign In</h1>
+          <p class="text-secondary small mb-4">Access your saved addresses, order history, and tracking.</p>
+
+          <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Email</label>
+              <input type="email" formControlName="email" class="form-control" placeholder="you@domain.com" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Password</label>
+              <input type="password" formControlName="password" class="form-control" placeholder="••••••••" />
+            </div>
+            <div class="d-flex justify-content-end mb-4">
+              <a routerLink="/auth/forgot-password" class="small text-secondary">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn-atelier w-100 mb-3" [disabled]="submitting">
+              <span *ngIf="submitting" class="spinner-border spinner-border-sm"></span>
+              <span>Sign In</span>
+            </button>
+          </form>
+
+          <p class="small text-center text-secondary mb-0">
+            New collector? <a routerLink="/auth/register" [queryParams]="{ returnUrl: returnUrl }" class="fw-semibold text-dark">Create an account</a>
+          </p>
+        </ng-container>
+
+        <!-- Register -->
+        <ng-container *ngIf="mode === 'register'">
+          <h1 class="h2 font-display fw-bold mb-2">Create Account</h1>
+          <p class="text-secondary small mb-4">Register once to check out faster and track your studio editions.</p>
+
+          <form [formGroup]="registerForm" (ngSubmit)="submitRegister()" novalidate>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Full Name</label>
+              <input type="text" formControlName="fullName" class="form-control" placeholder="Your full name" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Email</label>
+              <input type="email" formControlName="email" class="form-control" placeholder="you@domain.com" />
+            </div>
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">Password (min 6 characters)</label>
+              <input type="password" formControlName="password" class="form-control" placeholder="••••••••" />
+            </div>
+            <button type="submit" class="btn-atelier w-100 mb-3" [disabled]="submitting">
+              <span *ngIf="submitting" class="spinner-border spinner-border-sm"></span>
+              <span>Create Account</span>
+            </button>
+          </form>
+
+          <p class="small text-center text-secondary mb-0">
+            Already registered? <a routerLink="/auth/login" [queryParams]="{ returnUrl: returnUrl }" class="fw-semibold text-dark">Sign in</a>
+          </p>
+        </ng-container>
+
+        <!-- Forgot Password -->
+        <ng-container *ngIf="mode === 'forgot'">
+          <h1 class="h2 font-display fw-bold mb-2">Reset Password</h1>
+          <p class="text-secondary small mb-4">Enter your email address and we will send a recovery link.</p>
+
+          <form [formGroup]="forgotForm" (ngSubmit)="submitForgot()" novalidate>
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">Email</label>
+              <input type="email" formControlName="email" class="form-control" placeholder="you@domain.com" />
+            </div>
+            <button type="submit" class="btn-atelier w-100 mb-3" [disabled]="submitting">
+              Send Recovery Link
+            </button>
+          </form>
+
+          <p class="small text-center mb-0">
+            <a routerLink="/auth/login" class="text-secondary">Back to Sign In</a>
+          </p>
+        </ng-container>
+
+        <!-- Set New Password -->
+        <ng-container *ngIf="mode === 'reset'">
+          <h1 class="h2 font-display fw-bold mb-2">Set New Password</h1>
+          <p class="text-secondary small mb-4">Choose a strong new password for your account.</p>
+
+          <form [formGroup]="resetForm" (ngSubmit)="submitReset()" novalidate>
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">New Password</label>
+              <input type="password" formControlName="password" class="form-control" placeholder="Minimum 6 characters" />
+            </div>
+            <button type="submit" class="btn-atelier w-100" [disabled]="submitting">
+              Update Password
+            </button>
+          </form>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</section>

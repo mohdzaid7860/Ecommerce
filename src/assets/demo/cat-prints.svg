@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#141416"/>
+  <rect x="80" y="80" width="640" height="440" stroke="#F4EFE6" stroke-opacity="0.2" stroke-width="2"/>
+  <circle cx="400" cy="300" r="140" stroke="#D4572A" stroke-width="20"/>
+  <text x="100" y="565" fill="#F4EFE6" font-family="monospace" font-size="18" letter-spacing="4">ARCHIVAL PRINTS</text>
+</svg>

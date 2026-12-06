@@ -1,0 +1,145 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <div class="font-mono-tech text-muted">Overview</div>
+    <h1 class="h2 font-display fw-bold mb-0">Studio Performance</h1>
+  </div>
+  <button type="button" class="btn btn-outline-dark btn-sm rounded-pill px-3" (click)="refresh()" [disabled]="loading">
+    <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+  </button>
+</div>
+
+<div *ngIf="loading" class="row g-3">
+  <div class="col-12 col-md-4" *ngFor="let i of [1,2,3,4,5,6]">
+    <div class="skeleton-box" style="height: 110px"></div>
+  </div>
+</div>
+
+<ng-container *ngIf="!loading && metrics">
+  <!-- KPI Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-2">
+      <div class="surface-panel h-100">
+        <div class="font-mono-tech text-muted mb-1">Revenue</div>
+        <div class="price-tabular h4 fw-bold mb-0">{{ metrics.totalRevenuePaise | inrCurrency }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="surface-panel h-100">
+        <div class="font-mono-tech text-muted mb-1">Total Orders</div>
+        <div class="h4 font-display fw-bold mb-0">{{ metrics.totalOrders }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="surface-panel h-100">
+        <div class="font-mono-tech text-muted mb-1">Active Orders</div>
+        <div class="h4 font-display fw-bold mb-0 text-warning">{{ metrics.pendingOrdersCount }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="surface-panel h-100">
+        <div class="font-mono-tech text-muted mb-1">Delivered</div>
+        <div class="h4 font-display fw-bold mb-0 text-success">{{ metrics.completedOrdersCount }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="surface-panel h-100">
+        <div class="font-mono-tech text-muted mb-1">Products</div>
+        <div class="h4 font-display fw-bold mb-0">{{ metrics.totalProducts }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-2">
+      <div class="surface-panel h-100">
+        <div class="font-mono-tech text-muted mb-1">Low Stock (&le;5)</div>
+        <div class="h4 font-display fw-bold mb-0 text-danger">{{ metrics.lowStockProductsCount }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Status Distribution (Shown only when real database orders exist) -->
+  <div *ngIf="metrics.totalOrders > 0" class="surface-panel mb-4">
+    <h2 class="h5 font-display fw-bold mb-3">Order Status Breakdown</h2>
+    <div class="d-flex flex-column gap-2">
+      <div *ngFor="let row of metrics.statusBreakdown" class="row align-items-center g-2 small">
+        <div class="col-4 col-md-2 fw-semibold">{{ row.status }}</div>
+        <div class="col-6 col-md-8">
+          <div class="progress" style="height: 10px">
+            <div class="progress-bar bg-dark" [style.width.%]="getBarWidth(row.count)"></div>
+          </div>
+        </div>
+        <div class="col-2 text-end font-mono-tech">{{ row.count }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Recent Orders -->
+    <div class="col-12 col-xl-7">
+      <div class="surface-panel h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 font-display fw-bold mb-0">Recent Orders</h2>
+          <a routerLink="/admin/orders" class="small text-dark fw-semibold">Manage All</a>
+        </div>
+        <p *ngIf="metrics.recentOrders.length === 0" class="text-secondary small mb-0">
+          No orders recorded in database yet.
+        </p>
+        <div *ngIf="metrics.recentOrders.length > 0" class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr class="font-mono-tech text-muted">
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Status</th>
+                <th class="text-end">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let o of metrics.recentOrders">
+                <td class="fw-semibold">{{ o.order_number }}</td>
+                <td class="small">{{ o.customer_name }}</td>
+                <td><span class="badge-atelier">{{ o.order_status }}</span></td>
+                <td class="text-end price-tabular fw-semibold">{{ o.total_paise | inrCurrency }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Low Stock & Customer Activity -->
+    <div class="col-12 col-xl-5 d-flex flex-column gap-4">
+      <div class="surface-panel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 font-display fw-bold mb-0">Low-Stock Alerts</h2>
+          <a routerLink="/admin/products" class="small text-dark fw-semibold">Inventory</a>
+        </div>
+        <p *ngIf="metrics.lowStockProducts.length === 0" class="text-secondary small mb-0">
+          All products have healthy inventory levels.
+        </p>
+        <div *ngFor="let p of metrics.lowStockProducts" class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+          <div>
+            <div class="fw-semibold">{{ p.name }}</div>
+            <div class="font-mono-tech text-muted">{{ p.sku }}</div>
+          </div>
+          <span class="badge-atelier badge-atelier--danger">{{ p.stock_quantity }} left</span>
+        </div>
+      </div>
+
+      <div class="surface-panel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 font-display fw-bold mb-0">Recent Customer Signups</h2>
+          <a routerLink="/admin/customers" class="small text-dark fw-semibold">All Customers</a>
+        </div>
+        <p *ngIf="metrics.recentCustomers.length === 0" class="text-secondary small mb-0">
+          No registered customers yet.
+        </p>
+        <div *ngFor="let c of metrics.recentCustomers" class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+          <div>
+            <div class="fw-semibold">{{ c.full_name || 'Collector' }}</div>
+            <div class="text-muted">{{ c.email }}</div>
+          </div>
+          <span class="font-mono-tech text-muted">{{ c.created_at | date: 'shortDate' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>

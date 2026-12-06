@@ -1,0 +1,48 @@
+.hero-atelier {
+  min-height: calc(100vh - 110px);
+  display: flex;
+  align-items: center;
+}
+
+.min-vh-hero {
+  min-height: calc(100vh - 180px);
+}
+
+.text-accent {
+  color: var(--brand-accent);
+}
+
+.hero-ambient-orb {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  right: -120px;
+  top: -120px;
+  background: radial-gradient(circle, rgba(212, 87, 42, 0.32) 0%, rgba(212, 87, 42, 0) 70%);
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+.hero-grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+  pointer-events: none;
+}
+
+.hero-studio-card {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+}
+
+.hero-feature-img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.portfolio-tile {
+  background: rgba(255, 255, 255, 0.04);
+}

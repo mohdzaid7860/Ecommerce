@@ -1,0 +1,311 @@
+<div #pageHost *ngIf="settingsService.settings$ | async as store">
+  <!-- Full-Screen Editorial Hero -->
+  <section #heroSection class="hero-atelier surface-dark-section position-relative overflow-hidden">
+    <div class="hero-ambient-orb" aria-hidden="true"></div>
+    <div class="hero-grid-lines" aria-hidden="true"></div>
+
+    <div class="container position-relative z-2 py-5">
+      <div class="row align-items-center min-vh-hero gy-5">
+        <div class="col-12 col-lg-8">
+          <div data-hero-reveal class="eyebrow mb-4">
+            {{ store.tagline }}
+          </div>
+          <h1 data-hero-reveal class="display-hero text-white mb-4">
+            Tactile <span class="font-serif-accent text-accent">Kinetic</span><br />
+            Studio Editions.
+          </h1>
+          <p data-hero-reveal class="lead text-white-50 mb-4 pb-2" style="max-width: 560px">
+            Limited-run screenprints, frame-by-frame motion artifacts, and independent studio objects
+            crafted for collectors and visual thinkers.
+          </p>
+          <div data-hero-reveal class="d-flex flex-wrap align-items-center gap-3">
+            <a routerLink="/shop" class="btn-atelier btn-atelier--inverse">
+              <span>Explore Editions</span>
+              <i class="bi bi-arrow-right"></i>
+            </a>
+            <a routerLink="/about" class="btn-atelier btn-atelier--outline text-white border-white border-opacity-25">
+              <span>Studio Practice</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-4" data-hero-reveal>
+          <div class="hero-studio-card p-4 rounded-4 border border-white border-opacity-10">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="font-mono-tech text-white-50">Active Release</span>
+              <app-lottie-player path="assets/lottie/kinetic-loader.json" [size]="42"></app-lottie-player>
+            </div>
+            <ng-container *ngIf="featuredProducts[0] as lead; else defaultHeroCard">
+              <img
+                [src]="lead.images?.[0]?.image_url || 'assets/demo/prod-01.svg'"
+                [alt]="lead.name"
+                class="w-100 rounded-3 mb-3 hero-feature-img"
+              />
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <div>
+                  <div class="fw-semibold text-white">{{ lead.name }}</div>
+                  <div class="small text-white-50">
+                    {{ lead.edition_info || 'Studio Edition' }}
+                  </div>
+                </div>
+                <a
+                  [routerLink]="['/shop', lead.slug]"
+                  class="btn btn-sm btn-light rounded-pill px-3"
+                >
+                  View
+                </a>
+              </div>
+            </ng-container>
+            <ng-template #defaultHeroCard>
+              <img
+                src="assets/demo/prod-01.svg"
+                alt="Featured Studio Edition"
+                class="w-100 rounded-3 mb-3 hero-feature-img"
+              />
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <div>
+                  <div class="fw-semibold text-white">Curated Studio Release</div>
+                  <div class="small text-white-50">Configure products in Admin Dashboard</div>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kinetic Studio Marquee -->
+  <div class="border-top border-bottom py-3 overflow-hidden bg-white">
+    <div class="marquee-track font-mono-tech text-secondary">
+      <span class="mx-4">ARCHIVAL SCREENPRINTS</span>
+      <span class="mx-4 text-accent">✦</span>
+      <span class="mx-4">24FPS MOTION OBJECTS</span>
+      <span class="mx-4 text-accent">✦</span>
+      <span class="mx-4">RISOGRAPH MONOGRAPHS</span>
+      <span class="mx-4 text-accent">✦</span>
+      <span class="mx-4">NUMBERED STUDIO ARTIFACTS</span>
+      <span class="mx-4 text-accent">✦</span>
+      <span class="mx-4">ARCHIVAL SCREENPRINTS</span>
+      <span class="mx-4 text-accent">✦</span>
+      <span class="mx-4">24FPS MOTION OBJECTS</span>
+      <span class="mx-4 text-accent">✦</span>
+      <span class="mx-4">RISOGRAPH MONOGRAPHS</span>
+      <span class="mx-4 text-accent">✦</span>
+      <span class="mx-4">NUMBERED STUDIO ARTIFACTS</span>
+    </div>
+  </div>
+
+  <!-- Featured Editions (Asymmetric Editorial Grid) -->
+  <section class="section-pad container">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-5">
+      <div>
+        <div class="eyebrow mb-2">01 / Curated Selection</div>
+        <h2 class="display-section mb-0">Featured Editions</h2>
+      </div>
+      <a routerLink="/shop" class="btn-atelier btn-atelier--outline btn-atelier--sm">
+        <span>View All Catalog</span>
+        <i class="bi bi-arrow-up-right"></i>
+      </a>
+    </div>
+
+    <app-product-skeleton *ngIf="loading" [count]="3"></app-product-skeleton>
+
+    <div *ngIf="!loading && featuredProducts.length === 0">
+      <app-empty-state
+        title="No published editions yet"
+        description="Once Supabase is connected and demo seed or admin products are published, featured studio editions appear here automatically."
+        ctaLabel="Browse Shop"
+        ctaRoute="/shop"
+      ></app-empty-state>
+    </div>
+
+    <div *ngIf="!loading && featuredProducts.length > 0" class="row g-4 align-items-stretch">
+      <div
+        *ngFor="let product of featuredProducts; let i = index"
+        data-scroll-reveal
+        [ngClass]="i === 0 ? 'col-12 col-lg-6' : i === 1 ? 'col-12 col-md-6 col-lg-6' : 'col-12 col-md-6'"
+      >
+        <app-product-card
+          [product]="product"
+          [indexLabel]="'0' + (i + 1)"
+          (addToCart)="onAddToCart($event)"
+        ></app-product-card>
+      </div>
+    </div>
+  </section>
+
+  <!-- Brand Story / Practice -->
+  <section class="section-pad bg-white border-top border-bottom">
+    <div class="container">
+      <div class="row g-5 align-items-center">
+        <div class="col-12 col-lg-6" data-scroll-reveal>
+          <div class="eyebrow mb-3">02 / Studio Philosophy</div>
+          <h2 class="display-section mb-4">
+            Where frame-rate precision meets <span class="font-serif-accent">ink &amp; paper</span>.
+          </h2>
+          <p class="text-secondary fs-5 mb-4">
+            {{ store.store_name }} translates digital motion systems into physical, enduring objects.
+            Every release is produced in small batches—from hand-pulled silkscreens to precision desk instruments.
+          </p>
+          <div class="row g-3 mb-4">
+            <div class="col-6">
+              <div class="p-3 rounded-3 bg-light border">
+                <div class="font-display fw-bold fs-3">8–10</div>
+                <div class="small text-secondary">Focused seasonal editions</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-3 bg-light border">
+                <div class="font-display fw-bold fs-3">Archival</div>
+                <div class="small text-secondary">Museum-grade cotton &amp; soy inks</div>
+              </div>
+            </div>
+          </div>
+          <a routerLink="/about" class="btn-atelier">Read Studio Story</a>
+        </div>
+
+        <div class="col-12 col-lg-6" data-scroll-reveal>
+          <div class="row g-3">
+            <div class="col-6" *ngFor="let cat of categories.slice(0, 4)">
+              <a
+                [routerLink]="['/shop']"
+                [queryParams]="{ category: cat.slug }"
+                class="category-tile d-block text-decoration-none text-reset rounded-4 overflow-hidden border bg-light"
+              >
+                <div class="ratio ratio-4x3 overflow-hidden bg-dark">
+                  <img
+                    [src]="cat.image_url || 'assets/demo/cat-prints.svg'"
+                    [alt]="cat.name"
+                    loading="lazy"
+                    class="w-100 h-100 object-fit-cover hover-zoom-img"
+                  />
+                </div>
+                <div class="p-3">
+                  <div class="font-display fw-bold">{{ cat.name }}</div>
+                  <div class="small text-secondary text-truncate">{{ cat.description || 'Explore category' }}</div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- New Arrivals -->
+  <section *ngIf="newArrivals.length > 0" class="section-pad container">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-5">
+      <div>
+        <div class="eyebrow mb-2">03 / Fresh Off The Press</div>
+        <h2 class="display-section mb-0">New Arrivals</h2>
+      </div>
+      <a routerLink="/shop" [queryParams]="{ sort: 'newest' }" class="btn-atelier btn-atelier--outline btn-atelier--sm">
+        See Latest Releases
+      </a>
+    </div>
+
+    <div class="row g-4">
+      <div *ngFor="let product of newArrivals" class="col-12 col-sm-6 col-lg-3" data-scroll-reveal>
+        <app-product-card [product]="product" (addToCart)="onAddToCart($event)"></app-product-card>
+      </div>
+    </div>
+  </section>
+
+  <!-- Creative Portfolio / Gallery Section (Configurable via Admin) -->
+  <section *ngIf="store.portfolio_items.length > 0" class="section-pad surface-dark-section">
+    <div class="container">
+      <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-5">
+        <div>
+          <div class="eyebrow mb-2">04 / Creative Archive</div>
+          <h2 class="display-section text-white mb-0">Selected Motion &amp; Visual Works</h2>
+        </div>
+        <a routerLink="/contact" class="btn-atelier btn-atelier--inverse btn-atelier--sm">
+          Inquire for Commissions
+        </a>
+      </div>
+
+      <div class="row g-4">
+        <div *ngFor="let work of store.portfolio_items; let idx = index" class="col-12 col-md-6 col-lg-3" data-scroll-reveal>
+          <div class="portfolio-tile rounded-4 overflow-hidden border border-white border-opacity-10 h-100">
+            <div class="ratio ratio-4x5 overflow-hidden bg-black">
+              <img [src]="work.image_url" [alt]="work.title" loading="lazy" class="w-100 h-100 object-fit-cover hover-zoom-img" />
+            </div>
+            <div class="p-3">
+              <div class="d-flex justify-content-between font-mono-tech text-white-50 mb-1">
+                <span>{{ work.discipline }}</span>
+                <span>{{ work.year }}</span>
+              </div>
+              <div class="fw-semibold text-white">{{ work.title }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Collector Reviews & Newsletter -->
+  <section class="section-pad container">
+    <div class="row g-5">
+      <div class="col-12 col-lg-7" data-scroll-reveal>
+        <div class="eyebrow mb-2">05 / Collector Notes</div>
+        <h2 class="display-section mb-4">Verified Studio Reviews</h2>
+
+        <div *ngIf="approvedReviews.length === 0" class="surface-panel">
+          <p class="mb-0 text-secondary">
+            Approved customer reviews from verified buyers will appear here once published by the studio.
+          </p>
+        </div>
+
+        <div class="row g-3" *ngIf="approvedReviews.length > 0">
+          <div *ngFor="let rev of approvedReviews" class="col-12 col-md-6">
+            <div class="surface-panel h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <div class="text-warning small">
+                    <i *ngFor="let s of [1,2,3,4,5]" class="bi" [ngClass]="s <= rev.rating ? 'bi-star-fill' : 'bi-star'"></i>
+                  </div>
+                  <span *ngIf="rev.is_verified_purchase" class="badge-atelier badge-atelier--success">
+                    Verified Buyer
+                  </span>
+                </div>
+                <div class="fw-bold mb-1" *ngIf="rev.title">{{ rev.title }}</div>
+                <p class="small text-secondary mb-3">"{{ rev.comment }}"</p>
+              </div>
+              <div class="small fw-semibold border-top pt-2">
+                {{ rev.author_name }}
+                <span class="text-muted fw-normal" *ngIf="rev.product"> · {{ rev.product.name }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-5" data-scroll-reveal>
+        <div class="surface-panel p-4 p-md-5 bg-white h-100 d-flex flex-column justify-content-center">
+          <div class="eyebrow mb-2">Edition Dispatch</div>
+          <h3 class="h2 font-display fw-bold mb-3">Receive new release drops.</h3>
+          <p class="text-secondary mb-4">
+            Short, occasional dispatches when new numbered editions and motion studies enter the shop.
+          </p>
+          <form [formGroup]="newsletterForm" (ngSubmit)="submitNewsletter()" novalidate>
+            <div class="mb-3">
+              <label for="newsletterEmail" class="form-label small fw-semibold">Email address</label>
+              <input
+                id="newsletterEmail"
+                type="email"
+                formControlName="email"
+                class="form-control"
+                placeholder="collector@domain.com"
+              />
+            </div>
+            <button type="submit" class="btn-atelier w-100" [disabled]="newsletterSubmitting">
+              <span *ngIf="newsletterSubmitting" class="spinner-border spinner-border-sm"></span>
+              <span>{{ newsletterSuccess ? 'Subscribed ✓' : 'Join Dispatch List' }}</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

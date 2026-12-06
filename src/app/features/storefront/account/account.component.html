@@ -1,0 +1,187 @@
+<section class="container section-pad pt-4">
+  <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4 pb-3 border-bottom">
+    <div>
+      <div class="eyebrow mb-2">Collector Account</div>
+      <h1 class="display-section mb-1">
+        {{ (authService.profile$ | async)?.full_name || 'Your Studio Account' }}
+      </h1>
+      <div class="small text-secondary" *ngIf="authService.user$ | async as user">{{ user.email }}</div>
+    </div>
+
+    <button type="button" class="btn-atelier btn-atelier--outline btn-atelier--sm" (click)="logout()">
+      <i class="bi bi-box-arrow-right"></i> Sign Out
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <button
+      type="button"
+      class="btn rounded-pill px-4"
+      [ngClass]="activeTab === 'orders' ? 'btn-dark' : 'btn-outline-dark'"
+      (click)="activeTab = 'orders'"
+    >
+      Orders ({{ orders.length }})
+    </button>
+    <button
+      type="button"
+      class="btn rounded-pill px-4"
+      [ngClass]="activeTab === 'addresses' ? 'btn-dark' : 'btn-outline-dark'"
+      (click)="activeTab = 'addresses'"
+    >
+      Saved Addresses ({{ addresses.length }})
+    </button>
+    <button
+      type="button"
+      class="btn rounded-pill px-4"
+      [ngClass]="activeTab === 'profile' ? 'btn-dark' : 'btn-outline-dark'"
+      (click)="activeTab = 'profile'"
+    >
+      Profile Settings
+    </button>
+  </div>
+
+  <!-- Orders Tab -->
+  <ng-container *ngIf="activeTab === 'orders'">
+    <div *ngIf="loading" class="skeleton-box" style="height: 180px"></div>
+
+    <app-empty-state
+      *ngIf="!loading && orders.length === 0"
+      title="No orders yet"
+      description="Once you place an order, you can track its dispatch progress and leave verified reviews here."
+      ctaLabel="Explore Editions"
+      ctaRoute="/shop"
+    ></app-empty-state>
+
+    <div *ngIf="!loading && orders.length > 0" class="d-flex flex-column gap-3">
+      <div *ngFor="let order of orders" class="surface-panel">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <div class="font-mono-tech text-muted">{{ order.created_at | date: 'mediumDate' }}</div>
+            <h2 class="h5 font-display fw-bold mb-1">{{ order.order_number }}</h2>
+            <div class="small text-secondary">
+              {{ order.items?.length || 0 }} item(s) · Payment: {{ order.payment_status }}
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <span
+              class="badge-atelier"
+              [ngClass]="{
+                'badge-atelier--success': order.order_status === 'Delivered',
+                'badge-atelier--danger': order.order_status === 'Cancelled',
+                'badge-atelier--warning': order.order_status === 'Pending'
+              }"
+            >
+              {{ order.order_status }}
+            </span>
+            <span class="price-tabular fw-bold fs-5">{{ order.total_paise | inrCurrency }}</span>
+            <a [routerLink]="['/account/orders', order.id]" class="btn-atelier btn-atelier--sm">
+              View &amp; Track
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Addresses Tab -->
+  <ng-container *ngIf="activeTab === 'addresses'">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h4 font-display fw-bold mb-0">Delivery Address Book</h2>
+      <button type="button" class="btn-atelier btn-atelier--sm" (click)="startNewAddress()">
+        <i class="bi bi-plus-lg"></i> Add Address
+      </button>
+    </div>
+
+    <div *ngIf="showAddressForm" class="surface-panel mb-4">
+      <h3 class="h5 font-display fw-bold mb-3">{{ editingAddressId ? 'Edit Address' : 'New Delivery Address' }}</h3>
+      <form [formGroup]="addressForm" (ngSubmit)="saveAddress()" class="row g-3">
+        <div class="col-12 col-md-4">
+          <label class="form-label small fw-semibold">Label</label>
+          <input type="text" formControlName="label" class="form-control" placeholder="Home / Studio" />
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label small fw-semibold">Recipient Name</label>
+          <input type="text" formControlName="full_name" class="form-control" />
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label small fw-semibold">Phone</label>
+          <input type="tel" formControlName="phone" class="form-control" />
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Address Line 1</label>
+          <input type="text" formControlName="address_line1" class="form-control" />
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Address Line 2</label>
+          <input type="text" formControlName="address_line2" class="form-control" />
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label small fw-semibold">City</label>
+          <input type="text" formControlName="city" class="form-control" />
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label small fw-semibold">State</label>
+          <input type="text" formControlName="state" class="form-control" />
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label small fw-semibold">Postal Code</label>
+          <input type="text" formControlName="postal_code" class="form-control" />
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            <input id="defaultAddrChk" type="checkbox" formControlName="is_default" class="form-check-input" />
+            <label for="defaultAddrChk" class="form-check-label small">Set as default delivery address</label>
+          </div>
+        </div>
+        <div class="col-12 d-flex gap-2">
+          <button type="submit" class="btn-atelier btn-atelier--sm" [disabled]="savingAddress">Save Address</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="showAddressForm = false">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="row g-3">
+      <div *ngFor="let addr of addresses" class="col-12 col-md-6">
+        <div class="surface-panel h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge-atelier badge-atelier--dark">{{ addr.label }}</span>
+              <span *ngIf="addr.is_default" class="badge-atelier badge-atelier--success">Default</span>
+            </div>
+            <div class="fw-bold">{{ addr.full_name }}</div>
+            <div class="small text-secondary">{{ addr.address_line1 }}</div>
+            <div class="small text-secondary" *ngIf="addr.address_line2">{{ addr.address_line2 }}</div>
+            <div class="small text-secondary">{{ addr.city }}, {{ addr.state }} — {{ addr.postal_code }}</div>
+            <div class="small text-muted mt-1">{{ addr.phone }}</div>
+          </div>
+          <div class="d-flex gap-2 mt-3 pt-2 border-top">
+            <button type="button" class="btn btn-sm btn-outline-dark rounded-pill" (click)="editAddress(addr)">Edit</button>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" (click)="removeAddress(addr.id)">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Profile Tab -->
+  <ng-container *ngIf="activeTab === 'profile'">
+    <div class="surface-panel" style="max-width: 560px">
+      <h2 class="h4 font-display fw-bold mb-3">Profile Details</h2>
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Full Name</label>
+          <input type="text" formControlName="full_name" class="form-control" />
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-semibold">Phone</label>
+          <input type="tel" formControlName="phone" class="form-control" placeholder="+91 ..." />
+        </div>
+        <button type="submit" class="btn-atelier" [disabled]="savingProfile">
+          {{ savingProfile ? 'Saving...' : 'Update Profile' }}
+        </button>
+      </form>
+    </div>
+  </ng-container>
+</section>

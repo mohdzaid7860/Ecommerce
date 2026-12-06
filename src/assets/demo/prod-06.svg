@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <rect width="800" height="1000" fill="#151518"/>
+  <circle cx="400" cy="460" r="270" fill="#0B0B0D" stroke="#F4EFE6" stroke-opacity="0.25" stroke-width="2"/>
+  <circle cx="400" cy="460" r="220" stroke="#D4572A" stroke-width="10" stroke-dasharray="16 24"/>
+  <circle cx="400" cy="460" r="165" stroke="#F4EFE6" stroke-width="8" stroke-dasharray="12 18"/>
+  <circle cx="400" cy="460" r="110" stroke="#D4572A" stroke-width="6" stroke-dasharray="8 14"/>
+  <circle cx="400" cy="460" r="24" fill="#F4EFE6"/>
+  <text x="90" y="880" fill="#F4EFE6" font-family="monospace" font-size="20" letter-spacing="5">STROBE ZOETROPE // 33 RPM</text>
+</svg>

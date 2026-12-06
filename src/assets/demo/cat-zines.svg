@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#EAE4DA"/>
+  <rect x="180" y="100" width="440" height="360" fill="#141416"/>
+  <path d="M230 370 C 310 160, 490 420, 570 180" stroke="#D4572A" stroke-width="14" stroke-linecap="round"/>
+  <text x="100" y="565" fill="#141416" font-family="monospace" font-size="18" letter-spacing="4">EDITORIAL ZINES</text>
+</svg>
